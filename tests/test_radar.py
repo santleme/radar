@@ -1,8 +1,9 @@
-import json, sqlite3, sys, tempfile, time, unittest
+import contextlib, http.client, io, json, shutil, sqlite3, subprocess, sys, tempfile, time, unittest, urllib.error
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from nucleo import base, coleta, desmonte, estudio, folha, leitores, memoria, mundo
+import radar
+from nucleo import base, coleta, desmonte, estudio, folha, leitores, memoria, mundo, prova, saude, sozinho
 
 
 def v(id, views, canal="ana", dias=1, titulo="oi"):
@@ -53,15 +54,6 @@ class Memoria(ComMemoria):
         self.guardar(v("a", 1, titulo="x #natal"))
         for sql in memoria.EXEMPLOS.values():
             memoria.consultar(sql)
-
-    def test_aceita_banco_da_primeira_versao(self):
-        db = sqlite3.connect(self.pasta / "radar.db")
-        db.executescript("create table video(id text primary key, plataforma text, autor text, url text, titulo text, publicado real, duracao real, seguidores integer);"
-                         "create table nicho_video(nicho text, video text, primary key(nicho, video)); insert into nicho_video values('bola', 'youtube:a')")
-        db.close()
-        self.guardar(v("a", 7))
-        self.assertEqual(memoria.consultar("select termo, views from achados join videos on id=video"), [{"termo": "bola", "views": 7}])
-
 
     def test_data_exata_substitui_a_estimada(self):
         self.guardar(v("a", 1, dias=365))
@@ -156,10 +148,83 @@ class Mundo(ComMemoria):
         (self.pasta / "x").mkdir()
         (self.pasta / "x/roteiro.json").write_text('{"hook": "h", "versoes": {"a": {}}}')
         mundo.registrar("x/a", "http://u")
-        mundo.registrar("x/a", "http://u", 50)
+        mundo.registrar("x/a", "http://u", {"views": 40})
+        mundo.registrar("x/a", "http://u", {"views": 50, "retencao_3s": 0.6})
         self.assertEqual([l["views"] for l in memoria.consultar(memoria.SQL_POSTS)], [50])
+        self.assertEqual(memoria.consultar("select campo, valor from painel order by em, campo")[1:], [{"campo": "retencao_3s", "valor": 0.6}, {"campo": "views", "valor": 50}])
         with self.assertRaises(RuntimeError):
             mundo.registrar("x/z", "http://u")
+
+
+class Sozinho(ComMemoria):
+    def setUp(self):
+        super().setUp()
+        for nome, valor in {"DADOS": self.pasta, "RAIZ": self.pasta, "AJUSTE": self.pasta / "s.json", "PROXIMO": self.pasta / "p.json", "DIARIO": self.pasta / "s.jsonl", "RECADO": self.pasta / "R.md"}.items():
+            troca = patch.object(sozinho, nome, valor)
+            troca.start()
+            self.addCleanup(troca.stop)
+
+    def test_pulso_rele_o_que_ja_se_conhece(self):
+        self.guardar(v("a", 1, canal="ana"), termo="bolo")
+        with patch.object(sozinho, "buscar", return_value={"videos_lidos": 1, "nao_lidos": 0, "leitura_de_reserva": [], "bloqueadas": [], "erros": {}}) as b:
+            sozinho.pulso()
+        self.assertEqual([(c[0][0], c[0][2]) for c in b.call_args_list], [(["bolo", "youtube:ana"], ["youtube"])])  # nada de levar o tema para outra rede
+        self.assertEqual(sozinho.estado()["ultimos"]["pulso"]["videos"], 1)
+
+    def test_turno_entrega_o_pedido_e_nao_se_chama_de_novo(self):
+        base.gravar(self.pasta / "s.json", {"agente": ["sh", "-c", 'echo "$RADAR_TURNO $1"', "x", "{pedido}"]})
+        r = sozinho.turno()
+        self.assertEqual(r["codigo"], 0)
+        self.assertIn("1 Este é um turno", (self.pasta / r["relato"]).read_text())
+        self.assertIn("dormindo_por_h", sozinho.turno())
+        with patch.dict("os.environ", {"RADAR_TURNO": "1"}), self.assertRaisesRegex(RuntimeError, "já está"):
+            sozinho.turno()
+        for proibido in (sozinho.ligar, sozinho.desligar):
+            with patch.dict("os.environ", {"RADAR_TURNO": "1"}), self.assertRaisesRegex(RuntimeError, "só uma pessoa"):
+                proibido()
+
+    def test_video_parado_nao_enche_a_memoria(self):
+        for views in (5, 5, 5, 5, 9):
+            self.guardar(v("a", views))
+        self.assertEqual([l["views"] for l in memoria.consultar("select views from medicoes order by em")], [5, 5, 9])
+
+
+@unittest.skipUnless(shutil.which("bwrap"), "sem bubblewrap")
+class Prova(ComMemoria):
+    def provar(self, codigo, nome="p"):
+        pasta = self.pasta / "provas"
+        pasta.mkdir(exist_ok=True)
+        (pasta / f"{nome}.py").write_text(codigo)
+        self.guardar(*[v(f"{c}{i}", 10 ** (i % 2 + 2), canal=c, titulo="bom" if i % 2 else "ruim") for c in "abcdefgh" for i in range(4)])
+        with patch.object(prova, "PROVAS", pasta), patch.object(prova, "DADOS", self.pasta), patch.object(prova, "ambiente", lambda _: Path(sys.prefix)):
+            return prova.provar(nome, "select id, titulo, views alvo from videos")
+
+    def test_mede_so_em_canais_que_nao_estavam_no_treino(self):
+        r = self.provar("""def prever(treino, alvos):
+    assert not {l["canal"] for l in treino} & {l["canal"] for l in alvos}
+    assert all("alvo" in l for l in treino) and not any("alvo" in l for l in alvos)
+    return [l["titulo"] == "bom" for l in alvos]""")
+        self.assertEqual((r["acerto"], r["canais"]), (1.0, 8))
+        self.assertEqual(self.provar("def prever(t, a): return [0] * len(a)", "q")["acerto"], 0.5)
+
+    def test_com_quando_o_treino_nunca_tem_o_futuro(self):
+        linhas = [{"canal": "c", "quando": q} for q in (5, 3, 3, 9, 1, 7, 2, 8, 3, 6, 4, None)]
+        vistos = []
+        for treino, alvos in prova.partes(linhas):
+            self.assertLess(max((linhas[i]["quando"] for i in treino), default=0), min(linhas[i]["quando"] for i in alvos))
+            vistos += alvos
+        self.assertEqual(len(vistos), len(set(vistos)))
+
+    def test_previsor_nao_alcanca_a_rede_nem_os_arquivos_da_pessoa(self):
+        r = self.provar(f"""import os, socket
+def prever(treino, alvos):
+    assert not os.path.exists({str(Path.home() / ".config")!r}) and not os.path.exists({str(base.RAIZ / "dados")!r})
+    try:
+        socket.create_connection(("1.1.1.1", 443), 2)
+    except OSError:
+        return [0] * len(alvos)
+    raise SystemExit("tem rede")""")
+        self.assertEqual(r["acerto"], 0.5)
 
 
 class Leitores(unittest.TestCase):
@@ -252,6 +317,148 @@ class Estudio(unittest.TestCase):
         p = self.planejar({"cenas": [{"video": "x.mp4", "ate": 5}, {"video": "x.mp4", "ate": 1, "texto": "dez letras"}]})
         f = estudio.fatos(p)
         self.assertEqual((f["duracao"], f["cenas"][1]["entra"], f["textos"][0]["entra"]), (6.0, 5.0, 5.0))
+
+class Revisao(ComMemoria):
+    """Falhas achadas em revisão externa e reproduzidas aqui antes do conserto."""
+    def folha_cega(self):
+        base.gravar(self.pasta / "pend" / "f.json", {"pergunta": "p", "videos": [
+            {"n": n, "grupo": g, "id": f"youtube:{n}", "rede": "youtube", "canal": "ana", "views": 1, "vezes": 1, "canal_n": 1} for n, g in ((1, "a"), (2, "b"))]})
+
+    def test_folha_cega_nao_revela_sem_notas(self):
+        self.folha_cega()
+        for conclusao in (None, "acho que sim"):
+            with self.assertRaisesRegex(RuntimeError, "anote"):
+                folha.anotar("f", conclusao=conclusao)
+        r = folha.anotar("f", {"1": {"palpite": "a"}, "2": {"palpite": "b"}}, modelo="m")
+        self.assertEqual(r["pontaria"]["acertos"], 2)
+        self.assertEqual(folha.anotar("f", conclusao="fim")["conclusao"], "fim")
+
+    def test_ganho_dia_ignora_leituras_quase_juntas(self):
+        with patch.object(memoria.time, "time") as agora:
+            for t, views in ((0, 1000), (6 * 3600, 2000), (6 * 3600 + 3, 2013)):
+                agora.return_value = 1.8e9 + t
+                self.guardar(v("a", views, dias=1))
+        l = memoria.consultar("select ganho_dia, ganho_em_h from videos")[0]
+        self.assertAlmostEqual(l["ganho_dia"], 4052, delta=5)
+        self.assertEqual(l["ganho_em_h"], 6)
+
+    def test_ganho_dia_e_nulo_com_uma_so_janela_curta(self):
+        self.guardar(v("a", 1000))
+        self.guardar(v("a", 1013))
+        self.assertIsNone(memoria.consultar("select ganho_dia from videos")[0]["ganho_dia"])
+
+    def test_folha_aceita_video_sem_views(self):
+        self.guardar(coleta.video("instagram", "x", "ana", "http://x", "oi", None))
+        with patch.object(folha, "baixar_capa", return_value=Path("c.jpg")), patch.object(folha, "montar"), patch.object(memoria, "consultar", return_value=[{"id": "instagram:x"}]):
+            self.assertEqual(folha.abrir("p", "")["videos"][0]["id"], "instagram:x")
+
+    def test_apostas_iguais_no_mesmo_segundo_nao_se_apagam(self):
+        self.guardar(v("a", 1))
+        for chance in (0.2, 0.9):
+            mundo.apostar("cresce", "select views>5 from videos", chance, 1, ["youtube:a"])
+        self.assertEqual(sorted(a["chance"] for a in memoria.apostas().values()), [0.2, 0.9])
+
+    def test_um_video_ruim_nao_derruba_a_busca(self):
+        def ytdlp(*args, **_):
+            return [] if args[-1].endswith("ruim") else [{"id": "bom", "extractor": "youtube", "title": "oi", "view_count": 5}]
+        with patch.object(coleta, "banco", memoria.banco), patch.object(coleta, "ytdlp", ytdlp):
+            r = coleta.buscar(["https://youtu.be/ruim", "https://youtu.be/bom"], 5)
+        self.assertEqual(r["videos_lidos"], 1)
+        self.assertTrue(r["erros"])
+
+    def test_rede_bloqueada_para_e_a_outra_continua(self):
+        pedidos = []
+        def ytdlp(*args, **_):
+            pedidos.append(args[-1])
+            raise RuntimeError("[youtube] x: Sign in to confirm you are not a bot")
+        perfil = [coleta.video("tiktok", "1", "ana", "http://t", "oi", 1, views=5)]
+        alvos = [f"https://youtu.be/{i}" for i in range(60)] + ["tiktok:ana"]
+        with patch.object(coleta, "banco", memoria.banco), patch.object(coleta, "ytdlp", ytdlp), patch.object(coleta, "canal_tiktok", return_value=perfil):
+            r = coleta.buscar(alvos, 10)
+        self.assertEqual((r["bloqueadas"], r["videos_lidos"]), (["youtube"], 1))
+        self.assertLessEqual(len(pedidos), 8)  # só os que já tinham saído juntos
+        self.assertEqual(r["nao_lidos"], 60 - len(pedidos))
+
+    def test_texto_em_branco_no_roteiro_e_como_nao_ter_texto(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(estudio, "sonda", return_value={"dur": 5, "l": 1, "a": 1, "audio": False}):
+            (Path(d) / "a.mp4").touch()
+            for vazio in ("   ", "\n"):
+                self.assertEqual(estudio.planejar(Path(d), {"titulo": vazio, "cenas": [{"video": "a.mp4", "texto": vazio}]})["textos"], [])
+
+
+    def test_pagina_cortada_no_meio_e_falha_de_rede(self):
+        with patch.object(leitores.urllib.request, "urlopen", side_effect=http.client.IncompleteRead(b"x")), self.assertRaises(OSError):
+            leitores.bytes_de("http://x")
+
+
+class PerfilDoTikTok(unittest.TestCase):
+    def test_traz_reacoes_e_titulo_inteiro(self):
+        d = {"id": "1", "extractor": "tiktok:user", "title": "corta...", "description": "título inteiro #tag", "view_count": 9, "repost_count": 3, "save_count": 2,
+             "timestamp": 1, "thumbnails": [{"url": "http://capa"}]}
+        with patch.object(coleta, "ytdlp", return_value=[d]):
+            l = coleta.canal_tiktok("ana")[0]
+        self.assertEqual([l[c] for c in ("titulo", "shares", "saves", "capa", "autor")], ["título inteiro #tag", 3, 2, "http://capa", "ana"])
+
+    def test_usa_a_pagina_publica_quando_o_ytdlp_falha(self):
+        pagina = [{"id": "1", "titulo": "oi", "views": 5, "idade_dias": 1, "url": "http://x", "canal": "ana"}]
+        with patch.object(coleta, "ytdlp", side_effect=RuntimeError("mudou")):
+            with patch.object(leitores, "pagina_tiktok", return_value=(pagina, 0)):
+                self.assertEqual(coleta.canal_tiktok("ana")[0]["views"], 5)
+            with patch.object(leitores, "pagina_tiktok", return_value=([], 0)), self.assertRaisesRegex(RuntimeError, "mudou"):
+                coleta.canal_tiktok("ana")
+
+
+class LinhaDeComando(unittest.TestCase):
+    def rodar(self, *args):
+        saida = io.StringIO()
+        with patch.object(sys, "argv", ["radar", *args]), contextlib.redirect_stdout(saida), self.assertRaises(SystemExit) as fim:
+            radar.main()
+        return fim.exception.code, saida.getvalue()
+
+    def test_arquivo_que_falta_vira_erro_curto(self):
+        self.assertIn("FileNotFoundError", self.rodar("sql", f"@{base.RAIZ}/nao-existe.sql")[0])
+
+    def test_programa_que_falha_mostra_o_motivo(self):
+        falha = subprocess.CalledProcessError(2, ["uv"], stderr=b"sem espaco em disco")
+        with patch.object(radar.saude, "atualizar", side_effect=falha):
+            self.assertIn("sem espaco em disco", self.rodar("saude", "--atualizar")[0])
+
+    def test_codigo_de_saida(self):
+        for estado, codigo in (("ok", 0), ("quebrado", 1)):
+            with patch.object(radar.saude, "exame", return_value=[{"fonte": "x", "estado": estado}]):
+                self.assertEqual(self.rodar("saude")[0], codigo)
+
+    def test_um_alvo_ruim_nao_derruba_o_dissect(self):
+        with patch.object(radar.desmonte, "desmontar", side_effect=[KeyError("id"), {"ok": 1}]), patch.object(radar.memoria, "marcar_vistos"):
+            codigo, saida = self.rodar("dissect", "http://a", "http://b")
+        self.assertEqual(codigo, 0)
+        self.assertIn('"ok"', saida)
+
+
+class Saude(unittest.TestCase):
+    def test_separa_bloqueio_quebra_e_falta_de_rede(self):
+        http = lambda c: urllib.error.HTTPError("u", c, "x", {}, None)
+        for falha, estado in ((http(429), "bloqueado"), (http(500), "quebrado"), (urllib.error.URLError("dns"), "sem rede"), (IndexError("x"), "quebrado"),
+                              (RuntimeError("[youtube] x: Faça login para confirmar que você não é um bot"), "bloqueado")):
+            def teste():
+                raise falha
+            with patch.dict(saude.FONTES, {"f": (teste, None, "aqui")}):
+                self.assertEqual(saude.examinar("f")["estado"], estado)
+
+    def test_atualizacao_que_falha_no_meio_devolve_a_trava(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / "uv.lock").write_text("antiga")
+
+            def roda(cmd, **_):
+                if "lock" in cmd:
+                    (d / "uv.lock").write_text("nova")
+                elif (d / "uv.lock").read_text() == "nova":
+                    raise subprocess.CalledProcessError(1, cmd, stderr=b"x")
+            with patch.object(saude, "RAIZ", d), patch.object(saude, "DADOS", d), patch.object(saude, "exame", return_value=[]), patch.object(saude.subprocess, "run", roda):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    saude.atualizar()
+            self.assertEqual((d / "uv.lock").read_text(), "antiga")
 
 
 if __name__ == "__main__":

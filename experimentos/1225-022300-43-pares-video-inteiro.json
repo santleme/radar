@@ -1,0 +1,1219 @@
+{
+  "pergunta": "vídeo inteiro (6 quadros e falas), um par por canal novo",
+  "sql": "pares do mesmo canal: 4 vezes a mediana ou mais, contra o vídeo comum (0,66 a 1,5) mais próximo na ordem",
+  "em": "2026-12-25 02:23",
+  "inteiro": true,
+  "modelo": "claude-opus-5-6",
+  "videos": [
+    {
+      "n": 1,
+      "par": 1,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:2DfZSwHYN1A",
+      "rede": "youtube",
+      "canal": "Dicasdiju",
+      "url": "https://www.youtube.com/shorts/2DfZSwHYN1A",
+      "titulo": "PENTEADOS FÁCIL E RÁPIDO #penteados #penteado #dica #hairstyle #peinados #cuidadocomcabelo #beleza",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 2,
+      "par": 1,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:-GZe5-CXTXs",
+      "rede": "youtube",
+      "canal": "Dicasdiju",
+      "url": "https://www.youtube.com/shorts/-GZe5-CXTXs",
+      "titulo": "PENTEADOS FÁCIL E RÁPIDO #penteados #penteado #dica #hairstyle #peinados #cuidadocomcabelo #beleza",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 3,
+      "par": 2,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:RDPGef1twFU",
+      "rede": "youtube",
+      "canal": "cenarioinsano",
+      "url": "https://www.youtube.com/shorts/RDPGef1twFU",
+      "titulo": "Os Rauls   (o golpista que vive de luxo)",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 4,
+      "par": 2,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:py3ZWMZopw0",
+      "rede": "youtube",
+      "canal": "cenarioinsano",
+      "url": "https://www.youtube.com/shorts/py3ZWMZopw0",
+      "titulo": "Como funciona a lavagem de dinheiro!",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 5,
+      "par": 3,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:j2joWNaq88U",
+      "rede": "youtube",
+      "canal": "CANALDOLESK",
+      "url": "https://www.youtube.com/shorts/j2joWNaq88U",
+      "titulo": "TO INDO RELAXAR NO BABA AMOR #futebol #baba #amigos #meme #rir #comedia #shorts",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 6,
+      "par": 3,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:Q6qNqOpYhJg",
+      "rede": "youtube",
+      "canal": "CANALDOLESK",
+      "url": "https://www.youtube.com/shorts/Q6qNqOpYhJg",
+      "titulo": "ASFALTO NOVO EM MONTES CLAROS. #copasa #moc #montesclaros #montesclarosmg #moceolugar #meme #shorts",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 7,
+      "par": 4,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:am-DcjmzTv4",
+      "rede": "youtube",
+      "canal": "vicksbarros",
+      "url": "https://www.youtube.com/shorts/am-DcjmzTv4",
+      "titulo": "Funcionou??",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 8,
+      "par": 4,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:Vg9GjkVbeQ8",
+      "rede": "youtube",
+      "canal": "vicksbarros",
+      "url": "https://www.youtube.com/shorts/Vg9GjkVbeQ8",
+      "titulo": "Tonalizei meu cabelo rosa",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 9,
+      "par": 5,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:yg3f2Yg4Ctg",
+      "rede": "youtube",
+      "canal": "Dudatc",
+      "url": "https://www.youtube.com/shorts/yg3f2Yg4Ctg",
+      "titulo": "NUNCA SE ESQUEÇA DESSE LIP MAKEUP HACK 😳💋 #makeup #makeuphacks",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 10,
+      "par": 5,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:g7MU7o0ROL8",
+      "rede": "youtube",
+      "canal": "Dudatc",
+      "url": "https://www.youtube.com/shorts/g7MU7o0ROL8",
+      "titulo": "NUNCA MAIS ERRE O SEU DELINEADO! 😳💄 #makeup #makeuphacks",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 11,
+      "par": 6,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:AuZdb1NhPTE",
+      "rede": "youtube",
+      "canal": "patriciabortolo",
+      "url": "https://www.youtube.com/shorts/AuZdb1NhPTE",
+      "titulo": "Essa receita te lembra do Natal? RECEITA RÁPIDA E FÁCIL, nostálgica #receitas",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 12,
+      "par": 6,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:JB6w08IpGwk",
+      "rede": "youtube",
+      "canal": "patriciabortolo",
+      "url": "https://www.youtube.com/shorts/JB6w08IpGwk",
+      "titulo": "FAROFA NATALINA! #receitas",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 13,
+      "par": 7,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:y_U9qkXh-Og",
+      "rede": "youtube",
+      "canal": "chelseafc",
+      "url": "https://www.youtube.com/shorts/y_U9qkXh-Og",
+      "titulo": "Pre-Liverpool training 👊",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 14,
+      "par": 7,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:h3Yj1vgkH1A",
+      "rede": "youtube",
+      "canal": "chelseafc",
+      "url": "https://www.youtube.com/shorts/h3Yj1vgkH1A",
+      "titulo": "NETO celebrates with XABI 🙌",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 15,
+      "par": 8,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:5naIxdTO5eg",
+      "rede": "youtube",
+      "canal": "TripPartiu",
+      "url": "https://www.youtube.com/shorts/5naIxdTO5eg",
+      "titulo": "Caro ou barato? 🤔 #maceio #praiasbrasil",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 16,
+      "par": 8,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:NU92lFcbRUc",
+      "rede": "youtube",
+      "canal": "TripPartiu",
+      "url": "https://www.youtube.com/shorts/NU92lFcbRUc",
+      "titulo": "O que achou do preço? 🤑 #riodejaneiro #hotelfazenda",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 17,
+      "par": 9,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:61zYSR-HCgk",
+      "rede": "youtube",
+      "canal": "yasminamorim",
+      "url": "https://www.youtube.com/shorts/61zYSR-HCgk",
+      "titulo": "Evoluiu?? 🥹💚🎄 #makeup #natal #grinch",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 18,
+      "par": 9,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:f5giPd146oA",
+      "rede": "youtube",
+      "canal": "yasminamorim",
+      "url": "https://www.youtube.com/shorts/f5giPd146oA",
+      "titulo": "O medo está estampado na sua cara… 💚👀 #makeup #natal #grinch",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 19,
+      "par": 10,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:wq12tUcatxw",
+      "rede": "youtube",
+      "canal": "sbt",
+      "url": "https://www.youtube.com/shorts/wq12tUcatxw",
+      "titulo": "DEDÉ SANTANA SE EMOCIONA AO LEMBRAR DOS AMIGOS! 🥹❤️#EitaLucas #LucasGuimaraes #SBT",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 20,
+      "par": 10,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:zFRenFxTgXM",
+      "rede": "youtube",
+      "canal": "sbt",
+      "url": "https://www.youtube.com/shorts/zFRenFxTgXM",
+      "titulo": "É amigo ou inimigo secreto? 😂",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 21,
+      "par": 11,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:UQ05eG0NQcU",
+      "rede": "youtube",
+      "canal": "Luffyzinhow",
+      "url": "https://www.youtube.com/shorts/UQ05eG0NQcU",
+      "titulo": "E se você acordasse na época dos piratas",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 22,
+      "par": 11,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:0Fa1SnTNvrA",
+      "rede": "youtube",
+      "canal": "Luffyzinhow",
+      "url": "https://www.youtube.com/shorts/0Fa1SnTNvrA",
+      "titulo": "E se você trocasse de corpo com seu cachorro?",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 23,
+      "par": 12,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:CdvfmW9eM7k",
+      "rede": "youtube",
+      "canal": "CazeTV",
+      "url": "https://www.youtube.com/shorts/CdvfmW9eM7k",
+      "titulo": "NEY BRINCANDO DE JOGAR BOLA CONTRA O MENGÃO!",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 24,
+      "par": 12,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:ZfZKGszOE7M",
+      "rede": "youtube",
+      "canal": "CazeTV",
+      "url": "https://www.youtube.com/shorts/ZfZKGszOE7M",
+      "titulo": "A SOLA DA CHUTEIRA FOI PRO ESPAÇO! 😂😂😂",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 25,
+      "par": 13,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:EqHIfG62Q-U",
+      "rede": "youtube",
+      "canal": "botocurioso",
+      "url": "https://www.youtube.com/shorts/EqHIfG62Q-U",
+      "titulo": "A VIAGEM DE FAMÍLIA NÃO FAZ SENTIDO NENHUM!",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 26,
+      "par": 13,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:_7hYxKyNBCk",
+      "rede": "youtube",
+      "canal": "botocurioso",
+      "url": "https://www.youtube.com/shorts/_7hYxKyNBCk",
+      "titulo": "O CASAMENTO DE FAMÍLIA NÃO FAZ SENTIDO NENHUM!",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 27,
+      "par": 14,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:APKFxExedGg",
+      "rede": "youtube",
+      "canal": "CuriousFutOfc",
+      "url": "https://www.youtube.com/shorts/APKFxExedGg",
+      "titulo": "ESSES JOGADORES RECUSARAM  O REAL MADRID! #futebol",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 28,
+      "par": 14,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:7pGQwpQQWSc",
+      "rede": "youtube",
+      "canal": "CuriousFutOfc",
+      "url": "https://www.youtube.com/shorts/7pGQwpQQWSc",
+      "titulo": "O HAALAND É BIZARRO!! #futebol",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 29,
+      "par": 15,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:GMUCUcAZxGE",
+      "rede": "youtube",
+      "canal": "Dc_fut",
+      "url": "https://www.youtube.com/shorts/GMUCUcAZxGE",
+      "titulo": "O Vini jr é jogador mais amado da Espanha? 😳. #futebol #shorts",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 30,
+      "par": 15,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:u-4rjDnNRtc",
+      "rede": "youtube",
+      "canal": "Dc_fut",
+      "url": "https://www.youtube.com/shorts/u-4rjDnNRtc",
+      "titulo": "O Messi tava usando hack no jogo do Tevez 😨. #futebol #shorts",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 31,
+      "par": 16,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:n75nheFDxdA",
+      "rede": "youtube",
+      "canal": "treinadordavid1",
+      "url": "https://www.youtube.com/shorts/n75nheFDxdA",
+      "titulo": "Por que eu treino tanto? Eu quando não treinava 😂 #shorts",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 32,
+      "par": 16,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:7pG6o63xFbI",
+      "rede": "youtube",
+      "canal": "treinadordavid1",
+      "url": "https://www.youtube.com/shorts/7pG6o63xFbI",
+      "titulo": "Aquecimento de quadril antes do treino de pernas",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 33,
+      "par": 17,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:gzop607LULs",
+      "rede": "youtube",
+      "canal": "trovaoblackff6578",
+      "url": "https://www.youtube.com/shorts/gzop607LULs",
+      "titulo": "Two9 fala que Thurzin ta de hack depois dessa jogada",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 34,
+      "par": 17,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:vSTgPJi0C4w",
+      "rede": "youtube",
+      "canal": "trovaoblackff6578",
+      "url": "https://www.youtube.com/shorts/vSTgPJi0C4w",
+      "titulo": "jefão melhor mobile atualmente FREE FIRE MEME #Shorts #Nobru #loud #fluxo #two9 #cerol #buxexa",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 35,
+      "par": 18,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:by4bxQRuyAc",
+      "rede": "youtube",
+      "canal": "rodrigoesportess",
+      "url": "https://www.youtube.com/shorts/by4bxQRuyAc",
+      "titulo": "Raphinha aprendeu a ser um grande capitão como Messi. #futebol",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 36,
+      "par": 18,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:hwL2adR5CmU",
+      "rede": "youtube",
+      "canal": "rodrigoesportess",
+      "url": "https://www.youtube.com/shorts/hwL2adR5CmU",
+      "titulo": "Você lembra da atitude de Marquinhos com Gabriel Magalhães? #futebol",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 37,
+      "par": 19,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:r1sQeNejbk4",
+      "rede": "youtube",
+      "canal": "Atipico3",
+      "url": "https://www.youtube.com/shorts/r1sQeNejbk4",
+      "titulo": "claudinho joga com gosto | #shorts #sinuca #engraçado",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 38,
+      "par": 19,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:M25Gi1ovx8w",
+      "rede": "youtube",
+      "canal": "Atipico3",
+      "url": "https://www.youtube.com/shorts/M25Gi1ovx8w",
+      "titulo": "elas so queria aprender portugues | #shorts #engraçado #humor",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 39,
+      "par": 20,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:8hgWX_L5ZE4",
+      "rede": "youtube",
+      "canal": "SophiaBianco-n7c",
+      "url": "https://www.youtube.com/shorts/8hgWX_L5ZE4",
+      "titulo": "Só quem gostou do treino vai se inscrever. #gym #academia #treino #academy",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 40,
+      "par": 20,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:OkRG4mb9qd8",
+      "rede": "youtube",
+      "canal": "SophiaBianco-n7c",
+      "url": "https://www.youtube.com/shorts/OkRG4mb9qd8",
+      "titulo": "Treino de perna #sophia #gym #academia #treino",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 41,
+      "par": 21,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:i0KIybkB_No",
+      "rede": "youtube",
+      "canal": "_aimichi",
+      "url": "https://www.youtube.com/shorts/i0KIybkB_No",
+      "titulo": "é configuração de fábrica isso? KKKK | #humor #namorado #casal #bebida",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 42,
+      "par": 21,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:qfPUWX0NMbk",
+      "rede": "youtube",
+      "canal": "_aimichi",
+      "url": "https://www.youtube.com/shorts/qfPUWX0NMbk",
+      "titulo": "SOS Primeiro Apê [Episódio 4]: A revelação dupla! | #mudanca #apartamento #sp #sosprimeiroape",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 43,
+      "par": 22,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:eqAnt8fe6j0",
+      "rede": "youtube",
+      "canal": "emillyvickof",
+      "url": "https://www.youtube.com/shorts/eqAnt8fe6j0",
+      "titulo": "QUANDO O 67 SE ENCAIXA EM TUDO ...",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 44,
+      "par": 22,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:iMnmGk2qny4",
+      "rede": "youtube",
+      "canal": "emillyvickof",
+      "url": "https://www.youtube.com/shorts/iMnmGk2qny4",
+      "titulo": "QUANDO A AUDIÇÃO ESTÁ PÉSSIMA ...",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 45,
+      "par": 23,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:Q2KttT1mLBc",
+      "rede": "youtube",
+      "canal": "kauazitozz",
+      "url": "https://www.youtube.com/shorts/Q2KttT1mLBc",
+      "titulo": "Bha #paz #academia #live #twitch #treino",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 46,
+      "par": 23,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:OuT0vVTDsp0",
+      "rede": "youtube",
+      "canal": "kauazitozz",
+      "url": "https://www.youtube.com/shorts/OuT0vVTDsp0",
+      "titulo": "Bha #paz #academia #live #twitch #treino",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 47,
+      "par": 24,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:PAGRFGBxJik",
+      "rede": "youtube",
+      "canal": "cortesfutebolbrasileiro",
+      "url": "https://www.youtube.com/shorts/PAGRFGBxJik",
+      "titulo": "GOLEIRO DO FLAMENGO DEFENDE PÊNALTI DE PICACHU E GABIGOL AGRADECE O COMPANHEIRO #shorts",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 48,
+      "par": 24,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:5xvL4Rb5eN8",
+      "rede": "youtube",
+      "canal": "cortesfutebolbrasileiro",
+      "url": "https://www.youtube.com/shorts/5xvL4Rb5eN8",
+      "titulo": "À LA NEYMAR! BRUNO HENRIQUE DOMINA BOLA DE LETRA #shorts",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 49,
+      "par": 25,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:KQ2gG_Kzxjw",
+      "rede": "youtube",
+      "canal": "serranossajornal",
+      "url": "https://www.youtube.com/shorts/KQ2gG_Kzxjw",
+      "titulo": "Ponte de Cotiporã é interditada",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 50,
+      "par": 25,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:cB_whBrqXU4",
+      "rede": "youtube",
+      "canal": "serranossajornal",
+      "url": "https://www.youtube.com/shorts/cB_whBrqXU4",
+      "titulo": "Fux diz que julgamento de Bolsonaro deveria ser anulado",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 51,
+      "par": 26,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:XagmXunMteI",
+      "rede": "youtube",
+      "canal": "boleiros.onlinefc",
+      "url": "https://www.youtube.com/shorts/XagmXunMteI",
+      "titulo": "TOP 5 MELHORES GOLS ANULADOS DA COPA DO MUNDO 2026 PTE 2 #shorts #futebol #top5ranking #copadomundo",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 52,
+      "par": 26,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:YG_OdEZ60q0",
+      "rede": "youtube",
+      "canal": "boleiros.onlinefc",
+      "url": "https://www.youtube.com/shorts/YG_OdEZ60q0",
+      "titulo": "TOP 5 ÚLTIMOS GOLS DO BRASIL EM COPAS DO MUNDO #shorts #futebol #top5ranking #copadomundo",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 53,
+      "par": 27,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:sMqI3vKTHCQ",
+      "rede": "youtube",
+      "canal": "vanessaantonielly",
+      "url": "https://www.youtube.com/shorts/sMqI3vKTHCQ",
+      "titulo": "Qual técnica combinou melhor comigo? #shortsyoutube #maquia #makeuptutorial #makeup #maquiada",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 54,
+      "par": 27,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:xIBOpB9jDYw",
+      "rede": "youtube",
+      "canal": "vanessaantonielly",
+      "url": "https://www.youtube.com/shorts/xIBOpB9jDYw",
+      "titulo": "Qual lado prefere? #maquia #makeuptutorial #shortsyoutube #maquiada #beautytutorial",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 55,
+      "par": 28,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:IVhUkslgPlE",
+      "rede": "youtube",
+      "canal": "AndrezaSiltos",
+      "url": "https://www.youtube.com/shorts/IVhUkslgPlE",
+      "titulo": "Make completa com produtos de 10 Reais 🩷",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 56,
+      "par": 28,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:g3mqCuHRx5Q",
+      "rede": "youtube",
+      "canal": "AndrezaSiltos",
+      "url": "https://www.youtube.com/shorts/g3mqCuHRx5Q",
+      "titulo": "#farmacia #comprinhas",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 57,
+      "par": 29,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:LseCNzDUY24",
+      "rede": "youtube",
+      "canal": "anagabivls",
+      "url": "https://www.youtube.com/shorts/LseCNzDUY24",
+      "titulo": "MAQUIAGEM DE MONSTRO PARA O HALLOWEEN - Boca gigante",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 58,
+      "par": 29,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:V5XQklUlBwQ",
+      "rede": "youtube",
+      "canal": "anagabivls",
+      "url": "https://www.youtube.com/shorts/V5XQklUlBwQ",
+      "titulo": "MINHA MAKE NO HALLOWEEN DA SEPHORA 🦋",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 59,
+      "par": 30,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:-JDnN6a6sGs",
+      "rede": "youtube",
+      "canal": "luiz.lima1910",
+      "url": "https://www.youtube.com/shorts/-JDnN6a6sGs",
+      "titulo": "Vai que cola #memes #humor #comedia #videoshort #videoviral",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 60,
+      "par": 30,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:081SYLRiXEQ",
+      "rede": "youtube",
+      "canal": "luiz.lima1910",
+      "url": "https://www.youtube.com/shorts/081SYLRiXEQ",
+      "titulo": "Agora o hexa vem! 😂 #viraltiktok #fypage #seleçãobrasileira  #hexa #brasil",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 61,
+      "par": 31,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:lTmELKh4PsM",
+      "rede": "youtube",
+      "canal": "francinyehlke",
+      "url": "https://www.youtube.com/shorts/lTmELKh4PsM",
+      "titulo": "TRANSFORMEI MEU VISUAL",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 62,
+      "par": 31,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:gjy28oEhXGo",
+      "rede": "youtube",
+      "canal": "francinyehlke",
+      "url": "https://www.youtube.com/shorts/gjy28oEhXGo",
+      "titulo": "TESTANDO ITENS DE GRÁVIDAS que comprei na internet",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 63,
+      "par": 33,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:fS96xWur3Ew",
+      "rede": "youtube",
+      "canal": "SuperReceitas",
+      "url": "https://www.youtube.com/shorts/fS96xWur3Ew",
+      "titulo": "Ovo frito na água fácil e sem óleo.",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 64,
+      "par": 33,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:kPkCUSjKlZg",
+      "rede": "youtube",
+      "canal": "SuperReceitas",
+      "url": "https://www.youtube.com/shorts/kPkCUSjKlZg",
+      "titulo": "Sobremesa de bolacha com creme de ninho e ganache.",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 65,
+      "par": 34,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:zucgvRkNjX4",
+      "rede": "youtube",
+      "canal": "JaciDolitrao",
+      "url": "https://www.youtube.com/shorts/zucgvRkNjX4",
+      "titulo": "Ninguém queria as frutas da confraternização então eu vou levar",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 66,
+      "par": 34,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:bV4n8uIUTT8",
+      "rede": "youtube",
+      "canal": "JaciDolitrao",
+      "url": "https://www.youtube.com/shorts/bV4n8uIUTT8",
+      "titulo": "Não acredito que Jaci vai sair desse jeito",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 67,
+      "par": 35,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:KuvoFFouNRA",
+      "rede": "youtube",
+      "canal": "brfootball",
+      "url": "https://www.youtube.com/shorts/KuvoFFouNRA",
+      "titulo": "Os torcedores do Man Utd apoiariam mais protestos mesmo que isso significasse perder jogos por W....",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 68,
+      "par": 35,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:Vn-ZPd6iI1A",
+      "rede": "youtube",
+      "canal": "brfootball",
+      "url": "https://www.youtube.com/shorts/Vn-ZPd6iI1A",
+      "titulo": "Como o Barcelona de Hansi Flick se compara ao Barça de Pep Guardiola no auge? 🔵🔴",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 69,
+      "par": 36,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:Ef1JZGg1xks",
+      "rede": "youtube",
+      "canal": "UniduniT_",
+      "url": "https://www.youtube.com/shorts/Ef1JZGg1xks",
+      "titulo": "Isso era pra ser um retrato..",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 70,
+      "par": 36,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:FQIJg7Sq128",
+      "rede": "youtube",
+      "canal": "UniduniT_",
+      "url": "https://www.youtube.com/shorts/FQIJg7Sq128",
+      "titulo": "trend dos desenhos tenebrosos! feat @Doarda",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 71,
+      "par": 37,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:J0JWM7_5WrQ",
+      "rede": "youtube",
+      "canal": "Murizeira.MuriloAugusto",
+      "url": "https://www.youtube.com/shorts/J0JWM7_5WrQ",
+      "titulo": "Chaves e Chapolin - Som de Pancada da dublagem Maga (1988 - 2)",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 72,
+      "par": 37,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:AW9AOXwfcto",
+      "rede": "youtube",
+      "canal": "Murizeira.MuriloAugusto",
+      "url": "https://www.youtube.com/shorts/AW9AOXwfcto",
+      "titulo": "Chaves e Chapolin - Som de Pancada da dublagem Maga (1990 - 12)",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 73,
+      "par": 38,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:YGJLOGEq9bU",
+      "rede": "youtube",
+      "canal": "THEO_VSB_6",
+      "url": "https://www.youtube.com/shorts/YGJLOGEq9bU",
+      "titulo": "o vini merecia",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 74,
+      "par": 38,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:M16dumsJA-c",
+      "rede": "youtube",
+      "canal": "THEO_VSB_6",
+      "url": "https://www.youtube.com/shorts/M16dumsJA-c",
+      "titulo": "Quem merece ganhar a bola de ouro 25",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 75,
+      "par": 39,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:NvZy7po37EU",
+      "rede": "youtube",
+      "canal": "alexruanoficial",
+      "url": "https://www.youtube.com/shorts/NvZy7po37EU",
+      "titulo": "😳QUEM VENCE o CLÁSSICO?👀 #futebol #soccer #football #futbol",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 76,
+      "par": 39,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:bTPlPhv-6RI",
+      "rede": "youtube",
+      "canal": "alexruanoficial",
+      "url": "https://www.youtube.com/shorts/bTPlPhv-6RI",
+      "titulo": "😂o CHUTE MAIS BIZARRO da HISTÓRIA😱 #futebol #soccer #football #futbol",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 77,
+      "par": 40,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:fUHJ7NR5CO4",
+      "rede": "youtube",
+      "canal": "JoojNatu",
+      "url": "https://www.youtube.com/shorts/fUHJ7NR5CO4",
+      "titulo": "EU ODEIO O LIVRO DA GIULIANA MAFRA",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 78,
+      "par": 40,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:eotZumNw6eQ",
+      "rede": "youtube",
+      "canal": "JoojNatu",
+      "url": "https://www.youtube.com/shorts/eotZumNw6eQ",
+      "titulo": "MÃE vs PAI - PEDINDO PRA SAIR",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 79,
+      "par": 41,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:0gTAur6762s",
+      "rede": "youtube",
+      "canal": "m.eduardkzxz",
+      "url": "https://www.youtube.com/shorts/0gTAur6762s",
+      "titulo": "#viral #foryou #viraliza #vaiprofycaramba #explore",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 80,
+      "par": 41,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:fEPXA6BzvLU",
+      "rede": "youtube",
+      "canal": "m.eduardkzxz",
+      "url": "https://www.youtube.com/shorts/fEPXA6BzvLU",
+      "titulo": "#viral #foryou #viraliza #vaiprofycaramba #explore",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 81,
+      "par": 42,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:p5HgF6hCEqg",
+      "rede": "youtube",
+      "canal": "Zinnotreinos",
+      "url": "https://www.youtube.com/shorts/p5HgF6hCEqg",
+      "titulo": "Júlio Descobriu Que Não Era Tão Forte Quanto Pensava #shorts",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 82,
+      "par": 42,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:WoRk3Uo4bx4",
+      "rede": "youtube",
+      "canal": "Zinnotreinos",
+      "url": "https://www.youtube.com/shorts/WoRk3Uo4bx4",
+      "titulo": "Treine por PRAZER, não só pelo RESULTADO #shorts",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 83,
+      "par": 43,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "tiktok:7687780588392172820",
+      "rede": "tiktok",
+      "canal": "humorbrasileiro220",
+      "url": "https://www.tiktok.com/@humorbrasileiro220/video/7687780588392172820",
+      "titulo": "As pérolas do Seu Osmar kkkk Arqueira #memes #humor #engraçado #vamosrir #viral ",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 84,
+      "par": 43,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "tiktok:7686979720314998036",
+      "rede": "tiktok",
+      "canal": "humorbrasileiro220",
+      "url": "https://www.tiktok.com/@humorbrasileiro220/video/7686979720314998036",
+      "titulo": "kkkk #viralvideo #homortiktok #engraçado #humor #memes ",
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 85,
+      "par": 44,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:AIDHOC-XaR8",
+      "rede": "youtube",
+      "canal": "cozinhaparatodoss",
+      "url": "https://www.youtube.com/shorts/AIDHOC-XaR8",
+      "titulo": "Torta Salgada de Liquidificador com Frango 🥧 Fácil, Fofinha e Deliciosa!",
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 86,
+      "par": 44,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:pXvvpAtJbyI",
+      "rede": "youtube",
+      "canal": "cozinhaparatodoss",
+      "url": "https://www.youtube.com/shorts/pXvvpAtJbyI",
+      "titulo": "MACARRÃO DE FORNO CREMOSO! Fácil, Rápido e com Muito Queijo 😍🍝",
+      "notas": {
+        "palpite": "estouro"
+      }
+    }
+  ],
+  "pontaria": {
+    "acertos": 27,
+    "de": 43,
+    "acaso": 21.5
+  },
+  "conclusao": "27 de 43, contra 21.5 no acaso."
+}

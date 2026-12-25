@@ -42,7 +42,8 @@ def tt_tag():
 
 
 def tt_perfil():
-    exigir(len(leitores.pagina_tiktok("@cazetv")[0]) >= 5, "o perfil veio quase vazio")
+    vs = coleta.ytdlp("--flat-playlist", "--playlist-end", "5", "-j", "https://www.tiktok.com/@cazetv")
+    exigir(len(vs) == 5 and all(v.get("repost_count") is not None for v in vs), "vieram poucos vídeos, ou sem envios")
 
 
 def trends():
@@ -54,7 +55,7 @@ def reserva_youtube():
 
 
 def reserva_tiktok():
-    exigir(coleta.canal_reserva("tiktok", "cazetv"), "sem vídeos")
+    exigir(len(leitores.pagina_tiktok("@cazetv")[0]) >= 5, "o perfil veio quase vazio")
 
 
 # fonte: (teste, página para guardar, onde consertar)
@@ -64,10 +65,10 @@ FONTES = {
     "youtube canal": (yt_canal, YT + "@CazeTV/shorts?hl=pt&gl=BR", "nucleo/leitores.py: ler_youtube, ler_cartao"),
     "youtube dono": (yt_dono, None, "nucleo/leitores.py: dono_youtube"),
     "tiktok hashtag": (tt_tag, TT + "tag/futebol", "nucleo/leitores.py: ler_tiktok"),
-    "tiktok perfil": (tt_perfil, TT + "@cazetv", "nucleo/leitores.py: ler_tiktok"),
+    "tiktok perfil (yt-dlp)": (tt_perfil, None, "./radar saude --atualizar"),
     "google trends": (trends, "https://trends.google.com/trending/rss?geo=BR", "nucleo/coleta.py: momento"),
     "reserva youtube (yt-dlp)": (reserva_youtube, None, "./radar saude --atualizar"),
-    "reserva tiktok (yt-dlp)": (reserva_tiktok, None, "./radar saude --atualizar"),
+    "reserva tiktok": (reserva_tiktok, TT + "@cazetv", "nucleo/leitores.py: ler_tiktok"),
 }
 
 
@@ -80,10 +81,10 @@ def examinar(nome):
         return {"fonte": nome, "estado": "ok"}
     except (urllib.error.URLError, TimeoutError) as e:
         codigo = getattr(e, "code", None)
-        estado = "bloqueado" if codigo in (401, 403, 429) else "quebrado" if codigo else "sem rede"
+        estado = "bloqueado" if leitores.bloqueio(e) else "quebrado" if codigo else "sem rede"
         r = {"fonte": nome, "estado": estado, "motivo": str(e)}
     except Exception as e:  # um leitor quebrado pode falhar de qualquer jeito, e todos interessam aqui
-        r = {"fonte": nome, "estado": "quebrado", "motivo": f"{type(e).__name__}: {e}"[:300]}
+        r = {"fonte": nome, "estado": "bloqueado" if leitores.bloqueio(e) else "quebrado", "motivo": f"{type(e).__name__}: {e}"[:300]}
     if r["estado"] == "quebrado":
         r["consertar_em"] = onde
         if url:
@@ -111,8 +112,12 @@ def atualizar():
     def uv(*args):
         subprocess.run(["uv", *args, "--project", str(RAIZ)], check=True, capture_output=True, timeout=300)
 
-    uv("lock", "--upgrade-package", "yt-dlp")
-    uv("sync")
+    try:
+        uv("lock", "--upgrade-package", "yt-dlp")
+        uv("sync")
+    except subprocess.SubprocessError:  # uma troca pela metade deixaria o Radar sem abrir
+        shutil.copy(copia, trava)
+        raise
     depois = exame()
     piorou = sorted(antes - {r["fonte"] for r in depois if r["estado"] == "ok"})
     if piorou:

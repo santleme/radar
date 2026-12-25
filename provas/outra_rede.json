@@ -1,0 +1,35 @@
+{
+  "sql": "with t as (select lower(canal) c, substr(lower(titulo),1,24) k, vezes, count(*) n from videos where rede='tiktok' and length(titulo)>=24 group by 1,2 having n=1),\ny as (select id, lower(canal) c, substr(lower(titulo),1,24) k, vezes, count(*) n from videos where rede='youtube' and ordem is not null and length(titulo)>=24 and canal_n>12 group by 2,3 having n=1)\nselect y.id, y.vezes alvo, t.vezes vezes_tiktok from y join t using(c,k)\n",
+  "pacotes": [],
+  "capas": false,
+  "tentativas": [
+    {
+      "em": "2026-12-25 02:39",
+      "acerto": 0.653,
+      "acaso": 0.5,
+      "faixa_95": [
+        0.587,
+        0.718
+      ],
+      "canais": 35,
+      "pares": 5478,
+      "videos": 492,
+      "codigo": "92a3f05d",
+      "segundos": 0
+    },
+    {
+      "em": "2026-12-25 02:52",
+      "acerto": 0.653,
+      "acaso": 0.5,
+      "faixa_95": [
+        0.583,
+        0.719
+      ],
+      "canais": 35,
+      "pares": 5478,
+      "videos": 492,
+      "codigo": "92a3f05d",
+      "segundos": 0
+    }
+  ]
+}

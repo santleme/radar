@@ -4,12 +4,12 @@ __pycache__/
 .hypit/
 .env
 dados/
-referencias/*/*.mp4
-referencias/*/*.jpg
+referencias/*/*
+!referencias/*/ficha.json
 meus-videos/*
 !meus-videos/.gitkeep
 producoes/*/*.mp4
 producoes/*/*.jpg
 producoes/*/.trabalho/
 producoes/*/saida.json
-referencias/*/transcript.json
+RECADO.md

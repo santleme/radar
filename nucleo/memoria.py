@@ -23,14 +23,6 @@ def banco():
     create table if not exists replay(video text, segundo real, intensidade real);
     create table if not exists mostrado(video text primary key, em real);
     """)
-    colunas = [c[1] for c in db.execute("pragma table_info(video)")]
-    for nova, tipo in {"som": "text", "capa": "text", "data_exata": "integer", "ordem": "integer"}.items():
-        if nova not in colunas:
-            db.execute(f"alter table video add column {nova} {tipo}")
-    if db.execute("select 1 from sqlite_master where name='nicho_video'").fetchone():  # formato da primeira versão
-        db.execute("insert or ignore into achado select nicho, video, 0 from nicho_video")
-        db.execute("drop table nicho_video")
-        db.commit()
     return db
 
 
@@ -44,8 +36,12 @@ def salvar(db, videos, termo=None):
           data_exata=max(coalesce(data_exata,0),coalesce(excluded.data_exata,0)), ordem=coalesce(excluded.ordem,ordem), duracao=coalesce(excluded.duracao,duracao), url=coalesce(excluded.url,url),
           seguidores=coalesce(excluded.seguidores,seguidores), som=coalesce(excluded.som,som), capa=coalesce(excluded.capa,capa)""", v)
         if v["views"] is not None:
-            db.execute("insert or replace into metrica values(?,?,?,?,?,?,?)",
-                       (v["id"], agora, v["views"], v["likes"], v["comentarios"], v["shares"], v["saves"]))
+            numeros = (v["views"], v["likes"], v["comentarios"], v["shares"], v["saves"])
+            antes = db.execute("select em, views, likes, comentarios, shares, saves from metrica where video=? order by em desc limit 2", (v["id"],)).fetchall()
+            if len(antes) == 2 and antes[0][1:] == antes[1][1:] == numeros:  # parado: basta saber desde quando e até quando
+                db.execute("update metrica set em=? where video=? and em=?", (agora, v["id"], antes[0][0]))
+            else:
+                db.execute("insert or replace into metrica values(?,?,?,?,?,?,?)", (v["id"], agora, *numeros))
         for tabela in ("comentario", "replay"):
             if v.get(tabela):
                 db.execute(f"delete from {tabela} where video=?", (v["id"],))
@@ -59,9 +55,9 @@ ESQUEMA = {
     "videos": "id, rede, canal, url, titulo, publicado (data; nula se a rede não mostrou), data_exata (0: estimada de 'há 2 semanas'), "
               "idade_dias (na última medição), ordem (lugar no canal, 0 é o mais novo; só YouTube, serve quando falta a data), "
               "views, likes, comentarios, shares, saves, duracao, seguidores, som, medido_ha_h, medidas, "
-              "ganho_dia (views por dia entre as duas últimas medições), canal_n (outros vídeos conhecidos do canal), "
+              "ganho_dia (views por dia desde a leitura de pelo menos 1 h antes da última), ganho_em_h (tamanho dessa janela; curta e com views arredondadas engana), canal_n (outros vídeos conhecidos do canal), "
               "canal_mediana (views medianas desses outros), vezes (views / canal_mediana), posicao (0 a 1 dentro do canal)",
-    "medicoes": "video, em (unix), views, likes, comentarios, shares, saves",
+    "medicoes": "video, em (unix), views, likes, comentarios, shares, saves; quando nada muda, ficam só a primeira e a última leitura daquele valor",
     "achados": "termo, video, em: que busca trouxe cada vídeo",
     "tags": "video, tag",
     "notas": "video, folha, grupo, campo, valor: o que agentes viram em cada vídeo, com os campos que inventaram",
@@ -69,11 +65,12 @@ ESQUEMA = {
     "comentarios": "video, texto, likes: os mais votados, dos vídeos lidos um a um (buscar <id> ou dissect); só YouTube",
     "replay": "video, segundo, intensidade: quanto cada trecho foi revisto, sendo 1 o mais revisto do próprio vídeo; não é retenção; só YouTube com muitas views",
     "apostas": "aposta, afirma, chance, feita, vence, modelo, aconteceu (nulo enquanto aberta), anulada (venceu sem dado para julgar)",
-    "posts": "video, url, producao, versao, hook, postado, views_informadas: os nossos",
+    "posts": "video, url, producao, versao, hook, postado: os nossos",
+    "painel": "url, em (unix), campo, valor: o que só o dono da conta vê (retenção, tempo assistido, views do Instagram), com os nomes que o agente deu",
 }
 
 
-SQL_POSTS = """select p.producao, p.versao, p.hook, p.url, p.postado, coalesce(v.views, p.views_informadas) views, v.idade_dias, v.vezes, v.posicao,
+SQL_POSTS = """select p.producao, p.versao, p.hook, p.url, p.postado, coalesce(v.views, (select valor from painel where url=p.url and campo='views' order by em desc limit 1)) views, v.idade_dias, v.vezes, v.posicao,
   v.canal_n, v.canal_mediana from posts p left join videos v on v.id=p.video"""
 
 
@@ -88,12 +85,14 @@ def tabela_videos(db):
         if not ms:
             continue
         em, v["views"], v["likes"], v["comentarios"], v["shares"], v["saves"] = ms[-1]
-        v.update(medidas=len(ms), medido_ha_h=round((agora - em) / 3600, 1), ganho_dia=None,
+        v.update(medidas=len(ms), medido_ha_h=round((agora - em) / 3600, 1), ganho_dia=None, ganho_em_h=None,
                  idade_dias=round((em - v["publicado"]) / DIA, 2) if v["publicado"] else None,
                  data_exata=int(v["rede"] == "tiktok" or bool(v["data_exata"])) if v["publicado"] else None)
         v["publicado"] = time.strftime("%Y-%m-%d %H:%M" if v["data_exata"] else "%Y-%m-%d", time.localtime(v["publicado"])) if v["publicado"] else None
-        if len(ms) > 1:
-            v["ganho_dia"] = round((ms[-1][1] - ms[-2][1]) / max((ms[-1][0] - ms[-2][0]) / DIA, 1e-6))
+        # Leituras quase juntas só mostram arredondamento: a página diz "104 mil", o yt-dlp diz 104.312.
+        antes = next((m for m in reversed(ms) if em - m[0] >= 3600), None)
+        if antes:
+            v.update(ganho_dia=round((v["views"] - antes[1]) / ((em - antes[0]) / DIA)), ganho_em_h=round((em - antes[0]) / 3600, 1))
         videos.append(v)
         canais[(v["rede"], v["canal"])].append(v["views"])
     for vs in canais.values():
@@ -132,8 +131,9 @@ def aberta():
     criar("notas", ["video", "folha", "grupo", "campo", "valor"],
           ((v["id"], nome, v.get("grupo"), c, x if isinstance(x, (int, float, str)) else json.dumps(x, ensure_ascii=False))
            for nome, f in folhas().items() for v in f["videos"] for c, x in v.get("notas", {}).items()))
-    criar("posts", ["video", "url", "producao", "versao", "hook", "postado", "views_informadas"],
-          ((p.get("video"), u, p["producao"], p["versao"], p.get("hook"), p["postado"], p.get("views_informadas")) for u, p in ler(POSTS, {}).items()))
+    criar("posts", ["video", "url", "producao", "versao", "hook", "postado"],
+          ((p.get("video"), u, p["producao"], p["versao"], p.get("hook"), p["postado"]) for u, p in ler(POSTS, {}).items()))
+    criar("painel", ["url", "em", "campo", "valor"], ((u, n["em"], c, x) for u, p in ler(POSTS, {}).items() for n in p.get("painel", []) for c, x in n.items() if c != "em"))
     criar("apostas", ["aposta", "afirma", "chance", "feita", "vence", "modelo", "aconteceu", "anulada"],
           ((n, a["afirma"], a["chance"], a["feita"], a["vence"], a.get("modelo"), a.get("aconteceu"), a.get("anulada", False)) for n, a in apostas().items()))
     fichas = {f.parent.name.replace("_", ":", 1): json.loads(f.read_text()) for f in REFS.glob("*/ficha.json")}
@@ -161,6 +161,8 @@ def consultar(sql):
 
 
 EXEMPLOS = {
+    "o que está crescendo agora, em relação ao tamanho do canal":
+        "select id, canal, titulo, views, ganho_dia, ganho_em_h, round(1.0*ganho_dia/canal_mediana,1) canais_por_dia, vezes, idade_dias from videos where ganho_dia>0 and canal_n>8 and canal_mediana>500 order by canais_por_dia desc limit 20",
     "recentes de um tema, com o lugar de cada um no próprio canal":
         "select id, v.canal, titulo, views, vezes, canal_n, idade_dias from achados join videos v on id=video where termo='academia' and idade_dias<15 order by vezes desc limit 20",
     "com que frequência um vídeo passa de 1, 2 e 5 vezes o normal do canal":
@@ -171,6 +173,9 @@ EXEMPLOS = {
         "select id, canal, titulo, views, vezes, canal_n, canal_mediana, idade_dias from videos where idade_dias<7 and canal_n>8 order by vezes desc limit 20",
     "assuntos que aparecem em canais diferentes":
         "select tag, count(distinct canal) canais, count(*) videos, max(vezes) from tags join videos on id=video where idade_dias<7 group by tag having canais>2 order by canais desc limit 30",
+    "o mesmo vídeo nas duas redes (antes: buscar youtube:nome tiktok:nome)":
+        "with v as (select id, rede, lower(canal) c, substr(lower(titulo),1,24) k, vezes, count(*) n from videos where length(titulo)>=24 group by 2,3,4 having n=1) "
+        "select t.id no_tiktok, y.id no_youtube, t.vezes vezes_tiktok, y.vezes vezes_youtube from v t join v y using(c,k) where t.rede='tiktok' and y.rede='youtube' order by t.vezes desc limit 20",
     "folha às cegas: um estouro por canal e o vídeo comum mais próximo dele na ordem do canal, para comparar a mesma época":
         "with e as (select * from (select *, row_number() over(partition by rede, canal order by vezes desc) r from videos where canal_n>12 and canal_mediana>1000 and ordem is not null) where r=1 and vezes>5 order by random() limit 9) "
         "select id, 'estouro' grupo from e union all select id, 'comum' from (select v.id, row_number() over(partition by v.rede, v.canal order by abs(v.ordem-e.ordem)) r from videos v join e on e.canal=v.canal and e.rede=v.rede and e.id<>v.id where v.vezes between 0.5 and 2) where r=1",

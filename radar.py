@@ -1,22 +1,29 @@
 """Olhos, memória e mãos para um agente que pesquisa e produz vídeo curto. Tudo local e grátis."""
-import argparse, json, re, sqlite3, subprocess, sys, urllib.error
+import argparse, json, os, re, sqlite3, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from nucleo import coleta, desmonte, estudio, folha, memoria, mundo, saude
-from nucleo.base import RAIZ
+from nucleo import coleta, desmonte, estudio, folha, memoria, mundo, prova, saude, sozinho
+from nucleo.base import FALHAS, RAIZ
 
 
 def texto(valor):
     """Consulta ou JSON: o próprio texto, um arquivo com @caminho, ou - para a entrada padrão."""
-    return sys.stdin.read() if valor == "-" else Path(valor[1:]).read_text() if valor.startswith("@") else valor
+    if valor == "-":
+        return sys.stdin.read()
+    if not valor.startswith("@"):
+        return valor
+    arquivo = Path(valor[1:]).resolve()
+    if not arquivo.is_relative_to(RAIZ):
+        sozinho.so_pessoa()
+    return arquivo.read_text()
 
 
 NUMEROS = {"views", "vezes", "posicao", "likes", "ganho_dia", "grupo"}
 
 
 def cmd_memoria(a):
-    return {"modelos": mundo.modelos(), **memoria.resumo()}
+    return {"modelos": mundo.modelos(), "provas": prova.provas(), "sozinho": sozinho.estado(), **memoria.resumo()}
 
 
 def cmd_sql(a):
@@ -39,7 +46,7 @@ def cmd_buscar(a):
 
 
 def cmd_folha(a):
-    return folha.abrir(a.pergunta, texto(a.consulta))
+    return folha.abrir(a.pergunta, texto(a.consulta), a.inteiro)
 
 
 def cmd_anotar(a):
@@ -55,8 +62,8 @@ def cmd_dissect(a):
                     raise RuntimeError("não está na memória; passe o id (rede:codigo) ou o link")
                 alvo = linha[0]
             return desmonte.desmontar(alvo, a.idioma)
-        except (RuntimeError, subprocess.SubprocessError, IndexError) as e:
-            return {"alvo": alvo, "erro": str(e)}
+        except FALHAS as e:
+            return {"alvo": alvo, "erro": f"{type(e).__name__}: {e}"}
 
     with ThreadPoolExecutor(2) as ex:  # dois por vez: transcrição e quadros já usam vários núcleos
         saida = list(ex.map(um, a.alvos))
@@ -76,6 +83,7 @@ def cmd_ver(a):
 
 def cmd_instalar(a):
     """Deixa o comando e a skill visíveis em qualquer pasta. Só cria atalhos e nunca substitui arquivo de outra origem."""
+    sozinho.so_pessoa()
     casa, saida = Path.home(), []
     atalhos = {casa / ".local/bin/radar": RAIZ / "radar", casa / ".claude/skills/radar": RAIZ / "skills/radar",
                casa / ".agents/skills/radar": RAIZ / "skills/radar"}
@@ -89,6 +97,8 @@ def cmd_instalar(a):
             atalho.symlink_to(alvo)
             estado = "criado"
         saida.append({"atalho": str(atalho), "estado": estado})
+    if str(casa / ".local/bin") not in os.environ.get("PATH", "").split(os.pathsep):
+        saida.append({"atalho": "radar", "estado": 'só abre pelo nome depois de pôr no perfil do shell: export PATH="$HOME/.local/bin:$PATH"'})
     return saida, any("ocupado" in s["estado"] for s in saida)
 
 
@@ -98,7 +108,7 @@ def cmd_criar(a):
 
 
 def cmd_postei(a):
-    return mundo.registrar(a.alvo, a.url, a.views)
+    return mundo.registrar(a.alvo, a.url, json.loads(texto(a.numeros)) if a.numeros else None)
 
 
 def cmd_apostar(a):
@@ -107,6 +117,21 @@ def cmd_apostar(a):
 
 def cmd_medir(a):
     return mundo.medir()
+
+
+def cmd_sozinho(a):
+    if a.acao == "ligar":
+        return sozinho.ligar(a.agente)
+    if a.acao == "turno":
+        r = sozinho.turno()
+        return r, r["codigo"] != 0
+    if a.acao == "acordar":
+        return sozinho.acordar(a.horas)
+    return {"estado": sozinho.estado, "pulso": sozinho.pulso, "desligar": sozinho.desligar}[a.acao]()
+
+
+def cmd_provar(a):
+    return prova.provar(a.nome, a.consulta and texto(a.consulta), a.com or (), a.capas, a.segundos)
 
 
 def cmd_saude(a):
@@ -133,13 +158,14 @@ def main():
 
     comando("memoria", "comece aqui: o que já se sabe, de quando é, tabelas e exemplos de consulta")
     c = comando("sql", "pergunta qualquer coisa à memória, só leitura"); c.add_argument("consulta", help="SQL do SQLite; também aceita @arquivo ou -")
-    c.add_argument("--max", type=int, default=60, help="linhas devolvidas")
+    c.add_argument("--max", type=int, default=60, help="linhas devolvidas; o resto vira a contagem cortadas")
     c = comando("momento", "o que o país está buscando no Google agora"); c.add_argument("--pais", default="BR")
-    c = comando("buscar", "lê temas, canais ou vídeos nas redes e guarda na memória; um vídeo volta com data exata, duração, likes, comentários mais votados e curva de replay"); c.add_argument("alvos", nargs="+", help="termo, rede:canal, id de vídeo da memória, ou link")
+    c = comando("buscar", "lê temas, canais ou vídeos nas redes e guarda na memória; um vídeo volta com data exata, duração, likes, comentários mais votados e curva de replay"); c.add_argument("alvos", nargs="+", help="termo curto (no TikTok vira uma hashtag só), rede:canal, id de vídeo da memória, ou link")
     c.add_argument("--segundos", type=int, default=45, help="depois disso não começa leituras novas"); c.add_argument("--rede", choices=["youtube", "tiktok"])
     c.add_argument("--pais", default="BR")
     c = comando("folha", "imagem com muitas aberturas; com a coluna grupo, vira teste cego de previsão"); c.add_argument("pergunta")
     c.add_argument("consulta", help="SQL que devolve id e, para comparar, grupo; ou -")
+    c.add_argument("--inteiro", action="store_true", help="em vez da capa, quadros do vídeo todo e as falas; baixa e transcreve cada vídeo, uns 10 s por um; se for interrompida, repita e ela continua")
     c = comando("anotar", "grava o que você viu na folha, com os campos que quiser, e revela os grupos"); c.add_argument("folha")
     c.add_argument("notas", nargs="?", help='{"1": {"campo": valor}, ...}, ou -'); c.add_argument("--conclusao")
     c.add_argument("--modelo", help="quem está anotando, para comparar a pontaria entre modelos")
@@ -151,20 +177,30 @@ def main():
     c = comando("criar", "renderiza producoes/<nome>/roteiro.json"); c.add_argument("producao")
     c.add_argument("--plano", action="store_true", help="confere os tempos e escreve o documento, sem renderizar")
     c = comando("postei", "registra o link de um post nosso"); c.add_argument("alvo", help="producao/versao"); c.add_argument("url")
-    c.add_argument("--views", type=int, help="para redes que escondem as views, como o Instagram")
+    c.add_argument("--numeros", help='o que só o dono vê, lido de um print ou do que a pessoa disser, ex. {"views": 900, "retencao_3s": 0.61}; ou -. Repita com o mesmo link para atualizar')
     c = comando("apostar", "registra uma previsão que o mundo vai conferir; sobre um post futuro, o prazo conta a partir do postei"); c.add_argument("afirma")
     c.add_argument("consulta", help="SQL com uma linha e uma coluna, verdadeira se aconteceu; ou -")
     c.add_argument("--chance", type=float, required=True, help="0 a 1"); c.add_argument("--horas", type=float, required=True, help="prazo")
     c.add_argument("--reler", nargs="+", required=True, help="o que medir de novo no prazo: id de vídeo, rede:canal, ou producao/versao que ainda vai ser postada"); c.add_argument("--modelo")
     comando("medir", "relê os nossos posts e as apostas vencidas, e dá os resultados")
+    c = comando("sozinho", "roda sem ninguém chamar: pulso mede tudo de novo a cada 6 h, sem IA; turno acorda um agente, que escolhe quando volta")
+    c.add_argument("acao", nargs="?", default="estado", choices=["estado", "ligar", "desligar", "pulso", "turno", "acordar"])
+    c.add_argument("--horas", type=float, default=24, help="com acordar: daqui a quanto tempo o próximo turno deve começar")
+    c.add_argument("--agente", help="com ligar: claude, nenhum, ou outro comando com {pedido} no lugar da instrução; gasta o plano desse agente")
+    c = comando("provar", "examina provas/<nome>.py, um previsor que você escreveu: prever(treino, alvos) devolve uma nota por alvo, em canais ou em datas que não estão no treino")
+    c.add_argument("nome"); c.add_argument("--consulta", help="SQL com id, alvo (o que prever; maior é melhor) e as colunas que o previsor pode ver; com a coluna quando, treina no passado e prevê o futuro; fica guardada")
+    c.add_argument("--com", nargs="+", help="pacotes do PyPI que ele usa"); c.add_argument("--capas", action="store_true", help="dá a cada linha o caminho da capa")
+    c.add_argument("--segundos", type=int, default=300, help="limite de cada etapa")
     c = comando("saude", "testa cada fonte ao vivo e diz onde consertar")
     c.add_argument("--atualizar", action="store_true", help="atualiza o yt-dlp e desfaz se piorar")
     comando("instalar", "atalhos do comando e da skill para usar em qualquer pasta")
     a = p.parse_args()
     try:
         r = globals()[f"cmd_{a.cmd}"](a)
-    except (RuntimeError, KeyError, json.JSONDecodeError, urllib.error.URLError, sqlite3.Error) as e:
-        sys.exit(f"erro: {type(e).__name__}: {e}")
+    except (*FALHAS, sqlite3.Error) as e:
+        saida = getattr(e, "stderr", None) or b""  # o motivo de um programa de fora está no que ele escreveu
+        motivo = (saida.decode("utf-8", "replace") if isinstance(saida, bytes) else saida).strip()[-600:]
+        sys.exit(f"erro: {type(e).__name__}: {e}" + (f"\n{motivo}" if motivo else ""))
     dado, falhou = r if isinstance(r, tuple) else (r, False)
     print(compacto(dado))
     sys.exit(1 if falhou else 0)

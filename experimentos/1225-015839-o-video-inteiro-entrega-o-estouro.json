@@ -1,0 +1,753 @@
+{
+  "pergunta": "o video inteiro entrega o estouro",
+  "sql": "with e as (select * from (select *, row_number() over(partition by rede, canal order by vezes desc) r from videos where canal_n>20 and canal_mediana>1000 and ordem between 3 and 45 and canal not in (select v.canal from notas n join videos v on v.id=n.video)) where r=1 and vezes>5 order by random() limit 22)\nselect id, 'estouro' grupo from e union all\nselect id, 'comum' from (select v.id, row_number() over(partition by v.canal order by abs(v.ordem-e.ordem)) r from videos v join e on e.canal=v.canal and e.rede=v.rede and e.id<>v.id where v.ordem is not null and v.vezes between 0.5 and 1.5) where r=1\n",
+  "em": "2026-12-25 01:59",
+  "inteiro": true,
+  "videos": [
+    {
+      "n": 1,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:mXIkgfs6x0o",
+      "rede": "youtube",
+      "canal": "tatapereira",
+      "url": "https://www.youtube.com/shorts/mXIkgfs6x0o",
+      "titulo": "ESSA SALADA VAI SER SUCESSO 🤍",
+      "views": 11000,
+      "vezes": 0.69,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 4,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 2,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:2BB-W9HgnEs",
+      "rede": "youtube",
+      "canal": "lennor_cientista",
+      "url": "https://www.youtube.com/shorts/2BB-W9HgnEs",
+      "titulo": "TRATES TODAS AS PESSOAS BEM E NÃO ESQUEÇA DE VC MESMO #shortshistoria #historiass #historias",
+      "views": 44000,
+      "vezes": 29.33,
+      "canal_n": 45,
+      "idade_dias": null,
+      "ordem": 32,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 3,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:FvRuciu-oo0",
+      "rede": "youtube",
+      "canal": "CheffOtto",
+      "url": "https://www.youtube.com/shorts/FvRuciu-oo0",
+      "titulo": "Quando a comida acaba...",
+      "views": 24000000,
+      "vezes": 7.87,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 36,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 4,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:i4-HK-4Ityk",
+      "rede": "youtube",
+      "canal": "datatown2509",
+      "url": "https://www.youtube.com/shorts/i4-HK-4Ityk",
+      "titulo": "Ronaldo Siu  #short #meme #skibiditoilet #skibidi  #ronaldo #messi #football",
+      "views": 1300000,
+      "vezes": 160.49,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 26,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 5,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:ynOlTvxZlxQ",
+      "rede": "youtube",
+      "canal": "oJuninFutebol",
+      "url": "https://www.youtube.com/shorts/ynOlTvxZlxQ",
+      "titulo": "POR QUE EXISTE IMPEDIMENTO NO FUTEBOL #futebol #shorts",
+      "views": 34000,
+      "vezes": 1.42,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 10,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 6,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:RWAwZxJJGVA",
+      "rede": "youtube",
+      "canal": "CanaldoRudy",
+      "url": "https://www.youtube.com/shorts/RWAwZxJJGVA",
+      "titulo": "A FESTA DO COLÉGIO ESTRELINHAS VIROU UMA NOVELA 😂",
+      "views": 5600,
+      "vezes": 0.73,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 6,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 7,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:KxBgyeG1Rlo",
+      "rede": "youtube",
+      "canal": "TNTSportsBR",
+      "url": "https://www.youtube.com/shorts/KxBgyeG1Rlo",
+      "titulo": "VERDÃO NO MERCADO! 🟢👀 #shorts",
+      "views": 8400,
+      "vezes": 0.65,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 42,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 8,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:yIOojPI9fOY",
+      "rede": "youtube",
+      "canal": "conectadosnofutebol2",
+      "url": "https://www.youtube.com/shorts/yIOojPI9fOY",
+      "titulo": "Se liga no pacotão de reforços do Vila Nova para brigar por tudo em 2027! #vilanova #futebol",
+      "views": 697000,
+      "vezes": 6.39,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 3,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 9,
+      "grupo": "estouro",
+      "ja_visto": true,
+      "id": "youtube:1toGvguPJa0",
+      "rede": "youtube",
+      "canal": "receitasrapidasefaceis2179",
+      "url": "https://www.youtube.com/shorts/1toGvguPJa0",
+      "titulo": "Como Debulhar Milho Verde Rápido e Fácil.",
+      "views": 8600000,
+      "vezes": 716.67,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 43,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 10,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:GvTTk3RXYGg",
+      "rede": "youtube",
+      "canal": "RMNFC",
+      "url": "https://www.youtube.com/shorts/GvTTk3RXYGg",
+      "titulo": "MOMENTOS DE BAGRES X CRAQUES NO FUTEBOL BRASILEIRO (PARTE 3) #futebol #futebolbrasileiro #palmeiras",
+      "views": 5900000,
+      "vezes": 47.01,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 32,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 11,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:AXd3qqw6pWA",
+      "rede": "youtube",
+      "canal": "bombounofut",
+      "url": "https://www.youtube.com/shorts/AXd3qqw6pWA",
+      "titulo": "#futebol",
+      "views": 5500,
+      "vezes": 1.36,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 39,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 12,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:-yMfDN03684",
+      "rede": "youtube",
+      "canal": "absolutefla",
+      "url": "https://www.youtube.com/shorts/-yMfDN03684",
+      "titulo": "Quem Ganha Esse Duelo? 🔥❤️💙 #flamengo #cruzeiro #edit",
+      "views": 4100,
+      "vezes": 0.73,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 27,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 13,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:5btobelWcEA",
+      "rede": "youtube",
+      "canal": "tatapereira",
+      "url": "https://www.youtube.com/shorts/5btobelWcEA",
+      "titulo": "BATATA RECHEADA COM CARNE MOÍDA, MOLHO BRANCO E QUEIJO GRATINADO",
+      "views": 223000,
+      "vezes": 13.94,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 6,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 14,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:RD_8_HIndf0",
+      "rede": "youtube",
+      "canal": "FutebolSemoFiltro",
+      "url": "https://www.youtube.com/shorts/RD_8_HIndf0",
+      "titulo": "Marcos x Dida: quem foi o MAIOR? #palmeiras  #corinthians  #futebol  #futebolbrasileiro",
+      "views": 86000,
+      "vezes": 1.12,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 41,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 15,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:ZHxMEYp-A0I",
+      "rede": "youtube",
+      "canal": "davinhokun",
+      "url": "https://www.youtube.com/shorts/ZHxMEYp-A0I",
+      "titulo": "Ancelotti, coloca o Endrick pra jogar! 😂#endrick #ancelotti #copa2026 #seleçãobrasileira #memes",
+      "views": 1700000,
+      "vezes": 32.69,
+      "canal_n": 33,
+      "idade_dias": null,
+      "ordem": 9,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 16,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:sGO2W7AY7hk",
+      "rede": "youtube",
+      "canal": "FutebolSemoFiltro",
+      "url": "https://www.youtube.com/shorts/sGO2W7AY7hk",
+      "titulo": "FLAMENGO X VASCO: QUEM MANDA NO RIO? #futebolbrasileiro  #futebol  #flamengo  #vasco",
+      "views": 2900000,
+      "vezes": 37.91,
+      "canal_n": 46,
+      "idade_dias": 10.02,
+      "ordem": 42,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 17,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:VQ7so3Ba8L0",
+      "rede": "youtube",
+      "canal": "datatown2509",
+      "url": "https://www.youtube.com/shorts/VQ7so3Ba8L0",
+      "titulo": "Siu but Ohio 1#football #short #shorts #meme #memes #trending #viral #funny #funnyvideo",
+      "views": 7200,
+      "vezes": 0.89,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 25,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 18,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:5X5_j7Dd1Xs",
+      "rede": "youtube",
+      "canal": "artedeumcasal2022",
+      "url": "https://www.youtube.com/shorts/5X5_j7Dd1Xs",
+      "titulo": "Deixe sua opinião #drama",
+      "views": 73000,
+      "vezes": 1.49,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 33,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 19,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:YSkTjJh3was",
+      "rede": "youtube",
+      "canal": "FabioGigaPRO",
+      "url": "https://www.youtube.com/shorts/YSkTjJh3was",
+      "titulo": "Vacilou o Dog pega!😂💪🏻 @m@maxtitaniumsuplementosCupom GIGA #comedy #memes #funny #comedia",
+      "views": 70000000,
+      "vezes": 206.49,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 38,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 20,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:BSp9hWtAxJ4",
+      "rede": "youtube",
+      "canal": "FabioGigaPRO",
+      "url": "https://www.youtube.com/shorts/BSp9hWtAxJ4",
+      "titulo": "Her cleaning Vs His cleaning Limpeza Dela Vs limpeza Dele #funnyvideos #comedy",
+      "views": 396000,
+      "vezes": 1.17,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 42,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 21,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:3BNioGU6rBk",
+      "rede": "youtube",
+      "canal": "davinhokun",
+      "url": "https://www.youtube.com/shorts/3BNioGU6rBk",
+      "titulo": "Lula fala sobre os garis #lula #eleições2026 #animação #fyp #shorts",
+      "views": 52000,
+      "vezes": 0.93,
+      "canal_n": 33,
+      "idade_dias": null,
+      "ordem": 4,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 22,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:9Pww1EgS9jk",
+      "rede": "youtube",
+      "canal": "oJuninFutebol",
+      "url": "https://www.youtube.com/shorts/9Pww1EgS9jk",
+      "titulo": "O EGITO TEM SETE ESTRELAS E FOI PROIBIDO? #futebol #fifa #egito",
+      "views": 746000,
+      "vezes": 31.08,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 3,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 23,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:ecAz9oDo8VU",
+      "rede": "youtube",
+      "canal": "lennor_cientista",
+      "url": "https://www.youtube.com/shorts/ecAz9oDo8VU",
+      "titulo": "DA PRA VENDE MAS TEM ALGUMA COISA ERRADA #shortshistoria #historiass #historias",
+      "views": 1500,
+      "vezes": 1.0,
+      "canal_n": 45,
+      "idade_dias": null,
+      "ordem": 34,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 24,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:0r2PsZIydTQ",
+      "rede": "youtube",
+      "canal": "eu_gutoo",
+      "url": "https://www.youtube.com/shorts/0r2PsZIydTQ",
+      "titulo": "Esse LIVRO esconde um SEGREDO INCRÍVEL! 😱",
+      "views": 30000,
+      "vezes": 0.98,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 39,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 25,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:OdYZf9qJ9Do",
+      "rede": "youtube",
+      "canal": "TNTSportsBR",
+      "url": "https://www.youtube.com/shorts/OdYZf9qJ9Do",
+      "titulo": "PORTA FECHADA! José Mourinho insiste que Endrick não sairá do Real Madrid! #shorts",
+      "views": 339000,
+      "vezes": 26.08,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 41,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 26,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:RTxedQiudJk",
+      "rede": "youtube",
+      "canal": "NainaSousaMake",
+      "url": "https://www.youtube.com/shorts/RTxedQiudJk",
+      "titulo": "testando Red Mocha x cinnamon #comofazermaquiagem #makeup",
+      "views": 1100,
+      "vezes": 0.92,
+      "canal_n": 44,
+      "idade_dias": null,
+      "ordem": 20,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 27,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:dvTJKSpFWI0",
+      "rede": "youtube",
+      "canal": "vitoriamurari",
+      "url": "https://www.youtube.com/shorts/dvTJKSpFWI0",
+      "titulo": "Batata com gostinho de pizza 🧀 #receitas #asmr #viral #receitafacil #trendfood",
+      "views": 112000,
+      "vezes": 21.13,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 4,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 28,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:7G9ZJOJiBIU",
+      "rede": "youtube",
+      "canal": "jickrgols",
+      "url": "https://www.youtube.com/shorts/7G9ZJOJiBIU",
+      "titulo": "Top 5 Gols Em Que O Goleiro Desiste De Pular Pt 4 #futebol #ranking #top5 #brasileirão",
+      "views": 16000,
+      "vezes": 0.55,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 29,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 29,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:vRl1COgYEYE",
+      "rede": "youtube",
+      "canal": "eu_gutoo",
+      "url": "https://www.youtube.com/shorts/vRl1COgYEYE",
+      "titulo": "Ela oferece um PRÊMIO para quem quebrar seu vidro!",
+      "views": 8199999,
+      "vezes": 273.33,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 41,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 30,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:SVrhIBRMMAk",
+      "rede": "youtube",
+      "canal": "absolutefla",
+      "url": "https://www.youtube.com/shorts/SVrhIBRMMAk",
+      "titulo": "LOVE ME. // #edit #viral #shorts #flamengo #arrascaeta",
+      "views": 1400000,
+      "vezes": 266.67,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 26,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 31,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:FGx_UMv2WhY",
+      "rede": "youtube",
+      "canal": "artedeumcasal2022",
+      "url": "https://www.youtube.com/shorts/FGx_UMv2WhY",
+      "titulo": "Enganei meu enteado #humor",
+      "views": 919000,
+      "vezes": 18.76,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 34,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 32,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:joEbuVi-Qw4",
+      "rede": "youtube",
+      "canal": "jickrgols",
+      "url": "https://www.youtube.com/shorts/joEbuVi-Qw4",
+      "titulo": "Top 5 Chances Bizarramente Perdidas Pelo Palmeiras vs Mamelodi #futebol #ranking #top5 #brasileirão",
+      "views": 692000,
+      "vezes": 23.86,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 32,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 33,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:zUaBK4S0ru8",
+      "rede": "youtube",
+      "canal": "vitoriamurari",
+      "url": "https://www.youtube.com/shorts/zUaBK4S0ru8",
+      "titulo": "Salgado fácil de queijo🧀Me segue para mais receitas! #receitas #asmr #viral #receitafacil #asmrfood",
+      "views": 5600,
+      "vezes": 1.06,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 3,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 34,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:a8wLua1fSLA",
+      "rede": "youtube",
+      "canal": "CheffOtto",
+      "url": "https://www.youtube.com/shorts/a8wLua1fSLA",
+      "titulo": "Namorado x Namorada - Ep.02 (Ovos mexidos)",
+      "views": 1900000,
+      "vezes": 0.6,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 37,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 35,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:N8LPyuuJ8rw",
+      "rede": "youtube",
+      "canal": "IsabelySellarii",
+      "url": "https://www.youtube.com/shorts/N8LPyuuJ8rw",
+      "titulo": "GLOSS DE CAFÉ BARATINHO 🤑🌟 com cheirinho!!! 😩🤏🏻😍 #makeup #maquiagem",
+      "views": 40000,
+      "vezes": 1.25,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 40,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 36,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:gL4QhOQUHeM",
+      "rede": "youtube",
+      "canal": "NainaSousaMake",
+      "url": "https://www.youtube.com/shorts/gL4QhOQUHeM",
+      "titulo": "delineado perfeito #christmas #makeup",
+      "views": 7100,
+      "vezes": 5.92,
+      "canal_n": 44,
+      "idade_dias": null,
+      "ordem": 21,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 37,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:hdWv4nNK57c",
+      "rede": "youtube",
+      "canal": "IsabelySellarii",
+      "url": "https://www.youtube.com/shorts/hdWv4nNK57c",
+      "titulo": "BATOM E GLOSS QUE NÃO MISTURAM!!! Fixação absurda 😍😍 #makeup #maquiagem",
+      "views": 900000,
+      "vezes": 28.12,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 39,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 38,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:mP0I06VNaxQ",
+      "rede": "youtube",
+      "canal": "conectadosnofutebol2",
+      "url": "https://www.youtube.com/shorts/mP0I06VNaxQ",
+      "titulo": "Giro pelo mercado da bola do futebol brasileiro - 19/12/2026! #cruzeiro #grêmio #mercadodabola",
+      "views": 127000,
+      "vezes": 1.17,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 4,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 39,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:6Zita0Knn7I",
+      "rede": "youtube",
+      "canal": "RMNFC",
+      "url": "https://www.youtube.com/shorts/6Zita0Knn7I",
+      "titulo": "GOLAÇOS DO MEIO DE CAMPO NO FUTEBOL BRASILEIRO #golaços #gols #meiocampo #flamengo #brasileirão #gol",
+      "views": 138000,
+      "vezes": 1.1,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 30,
+      "notas": {
+        "palpite": "estouro"
+      }
+    },
+    {
+      "n": 40,
+      "grupo": "comum",
+      "ja_visto": true,
+      "id": "youtube:GMhy6XO3mqQ",
+      "rede": "youtube",
+      "canal": "receitasrapidasefaceis2179",
+      "url": "https://www.youtube.com/shorts/GMhy6XO3mqQ",
+      "titulo": "Como fazer gelatina colorida rápido e fácil",
+      "views": 13000,
+      "vezes": 1.08,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 44,
+      "notas": {
+        "palpite": "comum"
+      }
+    },
+    {
+      "n": 41,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:c0EF7wwv_3s",
+      "rede": "youtube",
+      "canal": "StudioCIFutebol",
+      "url": "https://www.youtube.com/shorts/c0EF7wwv_3s",
+      "titulo": "Quem Mais Foi Rebaixado Dos Times Brasileiros?",
+      "views": 976000,
+      "vezes": 1.28,
+      "canal_n": 45,
+      "idade_dias": null,
+      "ordem": 10,
+      "notas": {
+        "palpite": "estouro"
+      }
+    }
+  ],
+  "modelo": "claude-opus-5-6",
+  "pontaria": {
+    "acertos": 26,
+    "de": 39,
+    "acaso": 19.5
+  },
+  "conclusao": "Vídeo inteiro: 12 de 18 pares do mesmo canal, contra 9 no acaso (p = 0,12). Promissor, não provado. O 9 e o 40 saíram porque o número já era conhecido."
+}

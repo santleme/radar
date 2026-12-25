@@ -1,0 +1,20 @@
+name: testes
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      # O Ubuntu do GitHub proíbe a caixa isolada a programas comuns; sem isto, os testes do previsor não rodam.
+      - run: sudo apt-get update && sudo apt-get install -y bubblewrap ffmpeg && sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: uv run python -m unittest discover -s tests -v

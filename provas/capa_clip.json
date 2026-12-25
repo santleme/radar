@@ -1,0 +1,24 @@
+{
+  "sql": "with b as (select id, rede, canal, titulo, ordem, idade_dias, vezes, vezes>=4 alvo from videos where canal_n>=15 and canal_mediana>=500 and coalesce(ordem>=3, idade_dias>7) and (vezes>=4 or vezes between 0.66 and 1.5)),\nc as (select *, row_number() over(partition by rede, canal, alvo order by id) r, sum(alvo) over(partition by rede, canal) h from b)\nselect id, titulo, alvo from c where h>0 and r<=6\n",
+  "pacotes": [
+    "fastembed",
+    "scikit-learn"
+  ],
+  "capas": true,
+  "tentativas": [
+    {
+      "em": "2026-12-25 02:17",
+      "acerto": 0.572,
+      "acaso": 0.5,
+      "faixa_95": [
+        0.545,
+        0.6
+      ],
+      "canais": 197,
+      "pares": 5676,
+      "videos": 2137,
+      "codigo": "f3af4d0c",
+      "segundos": 23
+    }
+  ]
+}

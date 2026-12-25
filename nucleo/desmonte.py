@@ -1,26 +1,31 @@
 """Baixa um vídeo e prepara o que o agente precisa ver e ler."""
 import json, os, subprocess
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
 
 from .base import RAIZ, REFS, gravar, hypit
 from . import memoria
 from .coleta import YTDLP, detalhe
 
 
+@cache
+def ouvido():
+    from faster_whisper import WhisperModel
+    return WhisperModel(os.environ.get("RADAR_WHISPER", "small"), device="cpu", compute_type="int8", num_workers=3)
+
+
 def transcrever(mp4, destino, idioma):
     """Whisper local em CPU, gravado no formato que o hypit lê."""
     import numpy as np
-    from faster_whisper import WhisperModel
     # O ffmpeg decodifica porque o leitor embutido do faster-whisper quebra com versões novas do PyAV.
     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp4), "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
                          capture_output=True, check=True, timeout=120).stdout
-    modelo = WhisperModel(os.environ.get("RADAR_WHISPER", "small"), device="cpu", compute_type="int8")
-    segs, info = modelo.transcribe(np.frombuffer(pcm, np.float32), language=idioma, word_timestamps=True, vad_filter=True)
+    segs, info = ouvido().transcribe(np.frombuffer(pcm, np.float32), language=idioma, word_timestamps=True, vad_filter=True)
     partes = [{"text": s.text.strip(), "start_seconds": round(s.start, 3), "end_seconds": round(s.end, 3),
                "words": [{"text": w.word.strip(), "start_seconds": round(w.start, 3), "end_seconds": round(max(w.end, w.start), 3)}
                          for w in s.words or []]} for s in segs]
-    destino.write_text(json.dumps({"format": "hypit.transcript@1", "source": mp4.name, "language": info.language,
-                                   "audio_seconds": round(info.duration, 3), "passages": partes}, ensure_ascii=False, indent=2))
+    gravar(destino, {"format": "hypit.transcript@1", "source": mp4.name, "language": info.language,
+                                   "audio_seconds": round(info.duration, 3), "passages": partes})
 
 
 def agrupar(tempos, folga=0.4):
@@ -33,10 +38,9 @@ def agrupar(tempos, folga=0.4):
     return saida
 
 
-def desmontar(url, idioma):
-    v = detalhe(url)
-    memoria.salvar(memoria.banco(), [v])
-    pasta = REFS / v["id"].replace(":", "_", 1)
+def preparar(url, id, idioma=None):
+    """Baixa e transcreve uma vez só. Devolve a pasta, o vídeo, a duração, as falas e os avisos."""
+    pasta = REFS / id.replace(":", "_", 1)
     pasta.mkdir(parents=True, exist_ok=True)
     mp4, fala, avisos = pasta / "source.mp4", pasta / "transcript.json", []
     if not mp4.exists():
@@ -46,15 +50,20 @@ def desmontar(url, idioma):
         if not mp4.exists():
             raise RuntimeError(r.stderr.strip()[-300:] or "download sem arquivo")
     info = json.loads(hypit("media", "probe", mp4, "--json"))
-    dur = float(info["duration"])
     if not fala.exists() and info.get("hasAudio"):
         try:
             transcrever(mp4, fala, idioma)
         except Exception as e:  # sem fala ainda dá para analisar a imagem
             avisos.append(f"transcrição falhou: {e}")
     partes = json.loads(fala.read_text())["passages"] if fala.exists() else []
-    extra = ["--transcript", fala] if partes else []
+    return pasta, mp4, float(info["duration"]), partes, avisos
 
+
+def desmontar(url, idioma):
+    v = detalhe(url)
+    memoria.salvar(memoria.banco(), [v])
+    pasta, mp4, dur, partes, avisos = preparar(url, v["id"], idioma)
+    extra = ["--transcript", pasta / "transcript.json"] if partes else []
     (pasta / "video.jpg").unlink(missing_ok=True)
     with ThreadPoolExecutor(2) as ex:
         grade = ex.submit(hypit, "media", "tile", mp4, "--start", 0, "--end", dur, "--every", max(1, round(dur / 16, 1)), "--columns", 6, *extra, "--to", pasta / "video.jpg")

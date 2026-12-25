@@ -6,7 +6,8 @@ O código mede e guarda. Quem decide o que é bom é o modelo, então trocar de 
 Cada modelo faz previsões que o mundo confere, e `./radar memoria` mostra quanto cada um acerta.
 
 ## Instalar
-Precisa de `git`, `uv`, `node` e `ffmpeg`. O resto se instala na primeira execução.
+Precisa de `git`, `uv`, `node` e `ffmpeg`. Usado até agora só no WSL (Ubuntu no Windows). O resto se instala sozinho, inclusive o Python: na primeira execução, as
+bibliotecas; na primeira transcrição, um modelo de voz de uns 460 MB. `RADAR_WHISPER=tiny` troca por um menor.
 
 ```sh
 git clone https://github.com/santleme/radar && cd radar && ./radar instalar
@@ -19,6 +20,18 @@ git clone https://github.com/santleme/radar && cd radar && ./radar instalar
 | Claude Code | `CLAUDE.md` e `.claude/skills/radar` |
 | Codex, Cursor e outros que leem `AGENTS.md` | `AGENTS.md` e `.agents/skills/radar` |
 | Qualquer outro com terminal | peça: "leia `skills/radar/SKILL.md` e siga" |
+
+## Rodar sozinho
+```sh
+./radar sozinho ligar                    # mede tudo de novo a cada 6 h; sem IA e sem custo
+./radar sozinho ligar --agente claude    # além disso, acorda o agente; ele escolhe quando volta. Gasta o plano dele
+./radar sozinho ligar --agente nenhum    # só a medição
+./radar sozinho desligar
+```
+Precisa da máquina ligada (no Windows, com o WSL aberto). O que o agente precisar de você fica em `RECADO.md`.
+
+## Prever melhor
+O agente escreve o próprio previsor em `provas/` e `./radar provar <nome>` diz quanto ele acerta em canais que nunca viu. Precisa do `bubblewrap` (Linux ou WSL).
 
 ## Pedir
 - "O que está viral em receita fácil esta semana?"

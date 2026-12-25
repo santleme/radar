@@ -1,0 +1,24 @@
+{
+  "sql": "select id, titulo, duracao, strftime('%H',publicado) hora, alvo from (select id, titulo, duracao, publicado, count(*) over w n, ln(views+1)-avg(ln(views+1)) over w alvo from videos where rede='tiktok' and canal in ('_lucasfragoso','adiensina','amandaacacioo','amandakihara','amandhalouise_','ammyejiri','angeladrullareceitas','antoniaxistomoreiras','asreceitasdajoana','bellsnogueira','bettoauge','biaffariaa','bianca_amordecasinha','bianka.santos_','brunachagasx','camilazeballos_','carrilholuna','casinha.da.fran','chefvinicordeiro','claracarpegiani','confeitariaisabella','confeituras.fantasticas','corbuccieats','cozidoni','cozinha.dge','cozinhadojuba','cozinheirotommy','danichoma','deliciadereceitaa1','deliciasdalene0708','dicasdacidoca','dicasdufer','dicaskasandra','dikadanaka','diva.da.culinaria','docelardany','docinho.receitas','doraciana','ehoradareceitas','erickjacquin','eusoubisa','familiapinheiiro','febaronee','felipesanglard_','felizsemgluten','franmisturinii','geysilaneamaraloficial','ggbrasa','giovanajch','gloriawpai','gohanplz','igorochareceitas','janynacozinha','jjessycapereira','jobsonamancio','joicozinhapratica','jpguile','jucenha','jumenezessss','kathreinmouracomospes','kauaober','kekasantox','khalliz','lacchocolates','lais.cintra','lanchesdatutu','laurasdicker','lavi.gomes','leticia_sweetcake','liviamcassini','lorenadayse_','luannaf._0','lucas.monteirosf','maecommms','maisreceitas','mari_confeiteira','marly_receitasafetivas','mayahguedes','mayaraschevenin','meiriborgesbrandao','melhores___receitas','mikaealenacozinha','miravilhamiraa','miriamsouza371','nathaliaborgesdoceria','neia.lesskiu','nossolar571','nutripedrodias','olhaeunacozinha','pablofigueiredoc','paginadevo','partiucomer','pastelcaseirodavovo','pilotando.fogao','polianadalete','priscilalisboas','raianaacaetano','rangotapronto','raphaelcamposo','receitasdazah','receitasdoamiguinho','receitasdocesdelicia','receitassdevo','reviewsporsp','saborexperiencia','sakuraalimentos','samuellnollasco','sausampaio','siltuzzi','soyedyah_prematura17','soyrebeo1','supergostosoo','susannantoni','thaisbritopr','umpoucodenoz','vanessacostabe','vegmaria','voceprecisaprovar','will.nabhan','yasfernandesrocha') and id not in (select video from achados) and idade_dias>=7 window w as (partition by canal order by julianday(publicado) range between 60 preceding and 60 following exclude current row)) where n>=4",
+  "pacotes": [
+    "fastembed",
+    "scikit-learn"
+  ],
+  "capas": false,
+  "tentativas": [
+    {
+      "em": "2026-12-25 03:03",
+      "acerto": 0.535,
+      "acaso": 0.5,
+      "faixa_95": [
+        0.519,
+        0.551
+      ],
+      "canais": 120,
+      "pares": 42673,
+      "videos": 3103,
+      "codigo": "e4770ad9",
+      "segundos": 10
+    }
+  ]
+}

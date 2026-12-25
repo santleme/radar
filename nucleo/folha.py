@@ -1,10 +1,10 @@
 """Mostra muitas aberturas de uma vez e mede o que o agente viu nelas, sem lhe contar antes quem venceu."""
-import json, random, re, subprocess, time, urllib.parse
-from collections import defaultdict
+import json, random, subprocess, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
-from . import leitores, memoria
-from .base import DADOS, DIA, EXPERIMENTOS, gravar, ler
+from . import desmonte, estudio, leitores, memoria
+from .base import DADOS, DIA, EXPERIMENTOS, FALHAS, batizar, gravar, gravar_bytes, ler
 
 PENDENTES, CAPAS = DADOS / "folhas", DADOS / "capas"
 COLUNAS, LINHAS, LARG, ALT = 6, 3, 300, 533
@@ -22,11 +22,9 @@ def baixar_capa(id, capa, url):
         fontes = [lambda: capa, lambda: json.loads(leitores.abrir("https://www.tiktok.com/oembed?url=" + urllib.parse.quote(url, safe="")))["thumbnail_url"]]
     for fonte in fontes:
         try:
-            dados = leitores.bytes_de(fonte())
-            CAPAS.mkdir(parents=True, exist_ok=True)
-            destino.write_bytes(dados)
+            gravar_bytes(destino, leitores.bytes_de(fonte()))
             return destino
-        except (OSError, ValueError, KeyError, AttributeError):
+        except (*FALHAS, AttributeError):  # AttributeError: capa nula
             continue
     return None
 
@@ -47,7 +45,20 @@ def montar(capas, destino):
         raise RuntimeError(f"ffmpeg: {r.stderr.strip()[-300:]}")
 
 
-def abrir(pergunta, sql):
+def assistir(ids, urls):
+    """O vídeo inteiro no lugar da capa: quadros e falas. Comentários e replay ficam de fora porque entregariam o resultado."""
+    def um(id):
+        try:
+            _, mp4, dur, partes, _ = desmonte.preparar(urls[id], id)
+            return id, (mp4, {"duracao": round(dur, 1), "falas": " / ".join(p["text"] for p in partes)[:900]})
+        except FALHAS:
+            return id, None
+
+    with ThreadPoolExecutor(3) as ex:  # a transcrição já usa vários núcleos
+        return {i: r for i, r in ex.map(um, ids) if r}
+
+
+def abrir(pergunta, sql, inteiro=False):
     """A consulta devolve id e, se for comparação, grupo. O grupo fica escondido até as notas chegarem."""
     linhas = memoria.consultar(sql)
     if not linhas or "id" not in linhas[0]:
@@ -55,59 +66,38 @@ def abrir(pergunta, sql):
     db = memoria.banco()
     dados = {l[0]: l[1:] for l in db.execute("select id, capa, url, autor, titulo from video")}
     unicos = {l["id"]: l.get("grupo") for l in linhas if l["id"] in dados}
-    with ThreadPoolExecutor(8) as ex:
-        capas = dict(zip(unicos, ex.map(lambda i: baixar_capa(i, *dados[i][:2]), unicos)))
-    ordem = [i for i in unicos if capas[i]]
+    if inteiro:
+        vistas = assistir(unicos, {i: dados[i][1] for i in unicos})
+    else:
+        with ThreadPoolExecutor(8) as ex:
+            vistas = dict(zip(unicos, ex.map(lambda i: baixar_capa(i, *dados[i][:2]), unicos)))
+    ordem = [i for i in unicos if vistas.get(i)]
     if not ordem:
-        raise RuntimeError("nenhuma capa pôde ser baixada; rode saude")
+        raise RuntimeError("nenhum vídeo pôde ser aberto; rode saude")
     cega = any(unicos.values())
     if cega:
         random.shuffle(ordem)
-    nome = time.strftime("%m%d-%H%M%S-") + re.sub(r"\W+", "-", pergunta.lower())[:40].strip("-")
+    nome = batizar(PENDENTES, pergunta)
     PENDENTES.mkdir(parents=True, exist_ok=True)
     numerados = list(enumerate(ordem, 1))
     imagens = []
-    for p in range(0, len(numerados), COLUNAS * LINHAS):
+    if inteiro:
+        imagens = [Path(i) for i in estudio.olhar([vistas[i][0] for i in ordem], quadros=8)["ver"]]
+    for p in range(0, 0 if inteiro else len(numerados), COLUNAS * LINHAS):
         imagens.append(PENDENTES / f"{nome}-{p // (COLUNAS * LINHAS) + 1}.jpg")
-        montar([(n, capas[i]) for n, i in numerados[p:p + COLUNAS * LINHAS]], imagens[-1])
-    fatos = {v["id"]: v for v in memoria.tabela_videos(db)}
+        montar([(n, vistas[i]) for n, i in numerados[p:p + COLUNAS * LINHAS]], imagens[-1])
+    fatos = {i: {"id": i, "rede": i.partition(":")[0], "canal": dados[i][2], "url": dados[i][1], "titulo": dados[i][3],
+                 **dict.fromkeys(("views", "vezes", "canal_n", "idade_dias", "ordem"))} for i in ordem}  # o Instagram não mostra números
+    fatos.update((v["id"], v) for v in memoria.tabela_videos(db))
     vistos = {l[0] for l in db.execute("select video from mostrado where em>?", (time.time() - DIA,))}
-    gravar(PENDENTES / f"{nome}.json", {"pergunta": pergunta, "sql": sql, "em": time.strftime("%Y-%m-%d %H:%M"), "videos": [
+    gravar(PENDENTES / f"{nome}.json", {"pergunta": pergunta, "sql": sql, "em": time.strftime("%Y-%m-%d %H:%M"), "inteiro": inteiro, "videos": [
         {"n": n, "grupo": unicos[i], "ja_visto": i in vistos, **{c: fatos[i][c] for c in ("id", "rede", "canal", "url", "titulo", "views", "vezes", "canal_n", "idade_dias", "ordem")}}
         for n, i in numerados]})
     visivel = ["titulo"] if cega else ["titulo", "id", "canal", "views", "vezes"]
-    return {"folha": nome, "cega": cega, "ver": list(map(str, imagens)), "sem_capa": len(unicos) - len(ordem),
+    return {"folha": nome, "cega": cega, "ver": list(map(str, imagens)), "nao_abriram": len(unicos) - len(ordem),
             "ja_vistos_nao_contam_na_pontaria": sum(i in vistos for i in ordem),
             "depois": f"""radar anotar {nome} '{{"1": {{"campo que você inventar": true{', "palpite": "' + '|'.join(sorted({g for g in unicos.values() if g})) + '"' if cega else ''}}}, ...}}' --modelo <o seu>""",
-            "videos": [{"n": n, **{c: fatos[i][c] for c in visivel}} for n, i in numerados]}
-
-
-def contrastar(videos):
-    """Conta cada valor anotado por grupo, e em quantos canais ele pende para cada lado. Só contagem."""
-    grupos = sorted({v["grupo"] for v in videos if v.get("grupo")})
-    total = {g: sum(v["grupo"] == g for v in videos) for g in grupos}
-    valores = defaultdict(list)
-    for v in videos:
-        for campo, valor in v.get("notas", {}).items():
-            valores[(campo, json.dumps(valor, ensure_ascii=False))].append(v)
-    saida = []
-    for (campo, valor), com in valores.items():
-        if len(com) < 2:
-            continue
-        linha = {"campo": campo, "valor": json.loads(valor), **{g: f"{sum(v['grupo'] == g for v in com)}/{total[g]}" for g in grupos}}
-        if len(grupos) == 2:
-            a, b = grupos
-            lados = {a: 0, b: 0, "igual": 0}
-            marcados = {v["n"] for v in com}
-            for canal in {(v["rede"], v["canal"]) for v in videos}:
-                do_canal = [v for v in videos if (v["rede"], v["canal"]) == canal and campo in v.get("notas", {})]
-                parte = {g: [v["n"] in marcados for v in do_canal if v["grupo"] == g] for g in grupos}
-                if parte[a] and parte[b]:
-                    x, y = (sum(parte[g]) / len(parte[g]) for g in (a, b))
-                    lados[a if x > y else b if y > x else "igual"] += 1
-            linha["canais_que_pendem_para"] = lados
-        saida.append(linha)
-    return {"grupos": total, "comparacoes_feitas": len(saida), "contraste": sorted(saida, key=lambda l: (l["campo"], str(l["valor"])))}
+            "videos": [{"n": n, **{c: fatos[i][c] for c in visivel}, **(vistas[i][1] if inteiro else {})} for n, i in numerados]}
 
 
 def pontuar(videos):
@@ -129,6 +119,8 @@ def anotar(nome, notas=None, conclusao=None, modelo=None):
     if not folha:
         raise RuntimeError(f"não conheço a folha {nome!r}")
     revelada = pronta.exists()
+    if not notas and not revelada:
+        raise RuntimeError("anote a folha antes: sem notas ela não pode ser revelada nem concluída")
     if notas:
         numeros = {str(v["n"]) for v in folha["videos"]}
         if set(notas) - numeros:
@@ -150,5 +142,5 @@ def anotar(nome, notas=None, conclusao=None, modelo=None):
         folha["conclusao"] = conclusao
     gravar(pronta, folha)
     pendente.unlink(missing_ok=True)
-    return {"folha": nome, "pontaria": folha.get("pontaria"), **contrastar(folha["videos"]), "campos_apos_revelar": folha.get("campos_apos_revelar", []), "conclusao": folha.get("conclusao"),
+    return {"folha": nome, "pontaria": folha.get("pontaria"), "campos_apos_revelar": folha.get("campos_apos_revelar", []), "conclusao": folha.get("conclusao"),
             "videos": [{c: v[c] for c in ("n", "grupo", "id", "canal", "views", "vezes", "canal_n")} for v in folha["videos"]]}

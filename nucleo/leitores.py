@@ -3,7 +3,7 @@
 Se um site trocar o nome de um bloco ou mudar a ordem, isto continua lendo. Se trocar o formato dos dados,
 `./radar saude` acusa e guarda a página em dados/diagnostico/; o conserto é aqui.
 """
-import json, re, time, urllib.parse, urllib.request
+import http.client, json, re, time, urllib.parse, urllib.request
 
 NAVEGADOR = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36",
              "Accept-Language": "pt-BR"}
@@ -15,9 +15,17 @@ class Mudou(RuntimeError):
     """A página abriu, mas não tem mais os dados que sabemos ler."""
 
 
+def bloqueio(e):
+    """O site pediu para parar? O yt-dlp só conta isso no texto do erro."""
+    return getattr(e, "code", None) in (403, 429) or bool(re.search(r"\bbot\b|HTTP Error (403|429)", str(e)))
+
+
 def bytes_de(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=NAVEGADOR), timeout=20) as r:
-        return r.read()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=NAVEGADOR), timeout=20) as r:
+            return r.read()
+    except http.client.HTTPException as e:  # resposta cortada no meio também é falha de rede
+        raise ConnectionError(f"{type(e).__name__}: {e}") from e
 
 
 def abrir(url):

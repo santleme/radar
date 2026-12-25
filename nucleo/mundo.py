@@ -1,22 +1,22 @@
 """O placar que ninguém infla: posts nossos e previsões de agentes, conferidos no mundo depois do prazo."""
-import re, time
+import time
 from collections import defaultdict
 from datetime import date
 
 from . import memoria
-from .base import APOSTAS, POSTS, PRODUCOES, gravar, ler
+from .base import APOSTAS, POSTS, PRODUCOES, batizar, gravar, ler
 from .coleta import buscar, entender
 
 
-def registrar(alvo, url, views=None):
+def registrar(alvo, url, numeros=None):
     producao, _, versao = alvo.partition("/")
     roteiro = ler(PRODUCOES / producao / "roteiro.json", None)
     if not roteiro or versao not in roteiro["versoes"]:
         raise RuntimeError(f"não achei a versão {alvo!r} em producoes/")
     posts = ler(POSTS, {})
     posts[url] = {"postado": date.today().isoformat(), "registrado": time.time(), **posts.get(url, {}), "producao": producao, "versao": versao, "hook": roteiro.get("hook")}
-    if views is not None:
-        posts[url]["views_informadas"] = views
+    if numeros:
+        posts[url].setdefault("painel", []).append({"em": time.time(), **numeros})
     gravar(POSTS, posts)
     return posts[url]
 
@@ -46,7 +46,7 @@ def apostar(afirma, sql, chance, horas, reler, modelo=None):
             raise RuntimeError(f"não sei reler {alvo!r}; use id ou link de vídeo, rede:canal, ou producao/versao de um post que ainda vai sair")
     if verdade(sql):
         raise RuntimeError("isso já é verdade agora, então não é previsão")
-    nome = time.strftime("%m%d-%H%M%S-") + re.sub(r"\W+", "-", afirma.lower())[:50].strip("-")
+    nome = batizar(APOSTAS, afirma)
     aposta = {"afirma": afirma, "sql": sql, "chance": chance, "feita": time.time(), "horas": horas,
               "vence": None if set(reler) & versoes() else time.time() + horas * 3600, "reler": reler, "modelo": modelo}
     gravar(APOSTAS / f"{nome}.json", aposta)
@@ -85,8 +85,8 @@ def modelos():
     """Quanto cada modelo acerta. É isto que deve subir quando o modelo melhora."""
     soma = defaultdict(lambda: {"folhas": 0, "acertos": 0, "de": 0, "acaso": 0, "apostas": 0, "aconteceram": 0, "erro_quadratico": 0, "chance_media": 0})
     for f in memoria.folhas().values():
-        if f.get("pontaria"):
-            m = soma[f.get("modelo") or "sem nome"]
+        if f.get("pontaria"):  # ver a capa e ver o vídeo inteiro são provas diferentes
+            m = soma[(f.get("modelo") or "sem nome") + (" vendo o vídeo inteiro" if f.get("inteiro") else "")]
             m["folhas"] += 1
             for c in ("acertos", "de", "acaso"):
                 m[c] = round(m[c] + f["pontaria"][c], 1)

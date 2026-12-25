@@ -1,0 +1,35 @@
+{
+  "sql": "select id, titulo, som, quando, alvo from (select id, titulo, som, publicado quando, row_number() over c n, ln(views+1) - avg(ln(views+1)) over (c rows between 10 preceding and 1 preceding) alvo from videos where rede='tiktok' and data_exata and idade_dias>4 window c as (partition by canal order by publicado)) where n>10\n",
+  "pacotes": [],
+  "capas": false,
+  "tentativas": [
+    {
+      "em": "2026-12-25 02:52",
+      "acerto": 0.495,
+      "acaso": 0.5,
+      "faixa_95": [
+        0.469,
+        0.52
+      ],
+      "canais": 79,
+      "pares": 54090,
+      "videos": 2753,
+      "codigo": "6fb5541b",
+      "segundos": 0
+    },
+    {
+      "em": "2026-12-25 02:53",
+      "acerto": 0.502,
+      "acaso": 0.5,
+      "faixa_95": [
+        0.485,
+        0.519
+      ],
+      "canais": 85,
+      "pares": 56842,
+      "videos": 2850,
+      "codigo": "414e5474",
+      "segundos": 0
+    }
+  ]
+}

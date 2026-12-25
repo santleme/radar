@@ -6,10 +6,9 @@ import hashlib, json, re, subprocess, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from xml.sax.saxutils import escape
 
-from .base import DADOS, PRODUCOES, RAIZ, gravar, hypit, ler
+from .base import DADOS, FALHAS, PRODUCOES, RAIZ, hypit
 
 L, A, FPS = 1080, 1920, 30
-MOTOR = 4  # aumente quando o desenho mudar, para refazer os vídeos já prontos
 # Áreas livres dos botões do TikTok, Reels e Shorts: (topo, base) em pixels.
 AREAS = {"titulo": (170, 560), "texto": (1130, 1480)}
 LARGURA_TEXTO = 860
@@ -80,13 +79,14 @@ def planejar(pasta, versao):
             raise Erro(f"cena {i}: trecho {de} a {ate} fora do vídeo, que tem {info['dur']:.2f} s")
         q = min(round((ate - de) * FPS), int((info["dur"] - de) * FPS))
         cenas.append({**c, "arq": arq, "de": de, "quadros": q, "inicio": inicio, "audio": info["audio"], "tamanho": f"{info['l']}x{info['a']}"})
-        if c.get("texto"):
+        if (c.get("texto") or "").strip():
             textos.append({"area": "texto", "texto": c["texto"], "inicio": inicio, "quadros": q})
         inicio += q
     total = inicio
-    if versao.get("titulo") and versao.get("topo"):
+    titulo = (versao.get("titulo") or "").strip()
+    if titulo and versao.get("topo"):
         raise Erro("use titulo ou topo, não os dois: ocupam o mesmo lugar")
-    if versao.get("titulo"):
+    if titulo:
         fim = min(total, round(versao.get("titulo_ate", total / FPS) * FPS))
         textos.insert(0, {"area": "titulo", "texto": versao["titulo"], "inicio": 0, "quadros": fim})
     for t in textos:
@@ -150,7 +150,7 @@ def documento(plano, topo=None):
     if topo:
         arq, info = topo
         alt = min(520, round(LARGURA_TEXTO * info["a"] / info["l"]))
-        clipes.append(f'<visual:Clip id="prova" image={{prova-img}} extent={{prova-ext}} during={{tempo.window}} frame={{prova-area}} z="20" fit="contain"/>')
+        clipes.append('<visual:Clip id="prova" image={prova-img} extent={prova-ext} during={tempo.window} frame={prova-area} z="20" fit="contain"/>')
         extras = (f'<media:Image id="prova-img" src="./{arq}"/><space:Extent id="prova-ext" width="{info["l"]}" height="{info["a"]}"/>'
                   f'<space:Frame id="prova-area" within={{canvas.bounds}} left="8%" top="{170 / A:.4%}" right="92%" bottom="{(170 + alt) / A:.4%}"/>')
     else:
@@ -219,13 +219,6 @@ RUN = '''<?svml using="@hypit/markup/run@1"?>
 '''
 
 
-def digital(pasta, versao, plano):
-    """Muda quando o roteiro, um arquivo usado ou o desenho muda."""
-    arqs = [c["arq"] for c in plano["cenas"]] + [(pasta / versao[k]).resolve() for k in ("topo", "som", "svml", "svs") if versao.get(k)]
-    marca = [MOTOR, versao, [(str(a), a.stat().st_size, a.stat().st_mtime_ns) for a in arqs if a.exists()]]
-    return hashlib.sha256(json.dumps(marca, sort_keys=True).encode()).hexdigest()[:16]
-
-
 def escrever(pasta, nome, versao, plano):
     """Grava o documento que o hypit desenha: o nosso padrão, ou o que o agente escreveu."""
     trab, topo = pasta / ".trabalho" / nome, None
@@ -247,11 +240,8 @@ def escrever(pasta, nome, versao, plano):
     return trab
 
 
-def renderizar(pasta, nome, versao, anterior):
+def renderizar(pasta, nome, versao):
     plano = planejar(pasta, versao)
-    marca, final = digital(pasta, versao, plano), pasta / f"{nome}.mp4"
-    if anterior.get("marca") == marca and final.exists():
-        return {**anterior, "refeito": False}
     trab = escrever(pasta, nome, versao, plano)
     cortar(plano, pasta, versao, trab / "corpo.mp4")
     run = trab / "video.svrun"
@@ -271,9 +261,10 @@ def renderizar(pasta, nome, versao, anterior):
     folha = pasta / f"{nome}.jpg"
     folha.unlink(missing_ok=True)
     hypit("media", "tile", novo, "--start", 0, "--end", feito["dur"], "--every", max(0.5, round(feito["dur"] / 12, 2)), "--columns", 6, "--to", folha)
+    final = pasta / f"{nome}.mp4"
     novo.replace(final)
-    return {"marca": marca, "arquivo": str(final.relative_to(RAIZ)), "quadros": str(folha.relative_to(RAIZ)),
-            **fatos(plano), "refeito": True}
+    return {"arquivo": str(final.relative_to(RAIZ)), "quadros": str(folha.relative_to(RAIZ)),
+            **fatos(plano)}
 
 
 def olhar(videos, por_pagina=6, quadros=6):
@@ -326,7 +317,6 @@ def criar(nome, so_plano=False):
     if not (pasta / "roteiro.json").exists():
         raise Erro(f"falta {pasta.relative_to(RAIZ)}/roteiro.json")
     roteiro = json.loads((pasta / "roteiro.json").read_text())
-    feitos = ler(pasta / "saida.json", {})
 
     def uma(item):
         letra, versao = item
@@ -334,12 +324,9 @@ def criar(nome, so_plano=False):
             if so_plano:
                 p = planejar(pasta, versao)
                 return letra, {**fatos(p), "documento": str((escrever(pasta, letra, versao, p) / "video.svml").relative_to(RAIZ))}
-            return letra, renderizar(pasta, letra, versao, feitos.get(letra, {}))
-        except (RuntimeError, subprocess.SubprocessError, KeyError) as e:
+            return letra, renderizar(pasta, letra, versao)
+        except FALHAS as e:
             return letra, {"erro": str(e) or repr(e)}
 
     with ThreadPoolExecutor(3) as ex:
-        saida = dict(ex.map(uma, roteiro["versoes"].items()))
-    if not so_plano:
-        gravar(pasta / "saida.json", {k: {c: x for c, x in v.items() if c != "refeito"} for k, v in saida.items() if "erro" not in v})
-    return saida
+        return dict(ex.map(uma, roteiro["versoes"].items()))
