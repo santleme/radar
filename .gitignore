@@ -1,0 +1,15 @@
+.venv/
+node_modules/
+__pycache__/
+.hypit/
+.env
+dados/
+referencias/*/*.mp4
+referencias/*/*.jpg
+meus-videos/*
+!meus-videos/.gitkeep
+producoes/*/*.mp4
+producoes/*/*.jpg
+producoes/*/.trabalho/
+producoes/*/saida.json
+referencias/*/transcript.json

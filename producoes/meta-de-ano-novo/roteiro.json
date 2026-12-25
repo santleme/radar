@@ -1,0 +1,23 @@
+{
+  "hook": "titulo-fixo-nomeia-a-situacao",
+  "aposta": "Ano novo está em alta agora e todo torcedor já fez essa promessa.",
+  "versoes": {
+    "a": {
+      "titulo": "Minha meta pra 2027: não sofrer mais por futebol",
+      "cenas": [
+        {
+          "video": "../../meus-videos/futswap/casa.mp4",
+          "de": 0.4,
+          "ate": 2.9,
+          "texto": "31 de dezembro"
+        },
+        {
+          "video": "../../meus-videos/futswap/torcida-em-casa.mp4",
+          "de": 0,
+          "ate": 4.2,
+          "texto": "primeira rodada"
+        }
+      ]
+    }
+  }
+}

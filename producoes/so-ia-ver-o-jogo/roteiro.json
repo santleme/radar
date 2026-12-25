@@ -1,0 +1,46 @@
+{
+  "hook": "cena-comum-vira-lance",
+  "aposta": "A mesma pessoa sai do bar e aparece no gol. O corte vem no terceiro segundo.",
+  "versoes": {
+    "a": {
+      "titulo": "POV: você só ia ver o jogo no bar 🍺",
+      "cenas": [
+        {
+          "video": "../../meus-videos/futswap/bar.mp4",
+          "de": 0,
+          "ate": 2.6
+        },
+        {
+          "video": "../../meus-videos/futswap/goleiro.mp4",
+          "de": 0,
+          "ate": 2.2,
+          "pb": true,
+          "texto": "o goleiro se machucou"
+        },
+        {
+          "video": "../../meus-videos/futswap/comemoracao.mp4",
+          "de": 0.4,
+          "ate": 3.4,
+          "texto": "e a gente ganhou 🏆"
+        }
+      ],
+      "titulo_ate": 2.6
+    },
+    "b": {
+      "titulo": "POV: o time precisa e só tem você 😳",
+      "cenas": [
+        {
+          "video": "../../meus-videos/futswap/arquibancada.mp4",
+          "de": 0,
+          "ate": 2.4,
+          "texto": "eu, na arquibancada"
+        },
+        {
+          "video": "../../meus-videos/futswap/campeao.mp4",
+          "de": 0.6,
+          "ate": 4.6
+        }
+      ]
+    }
+  }
+}

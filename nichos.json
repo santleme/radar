@@ -1,0 +1,27 @@
+{
+  "futebol-humor": {
+    "buscas": [
+      "futebol engraçado",
+      "meme futebol"
+    ],
+    "perfis": [
+      "tiktok:futparodias",
+      "youtube:futparodias",
+      "tiktok:desimpedidos",
+      "youtube:desimpedidos",
+      "tiktok:thiagotavaresm"
+    ]
+  },
+  "futebol-noticia": {
+    "buscas": [
+      "gol brasileirão",
+      "bastidores futebol"
+    ],
+    "perfis": [
+      "tiktok:cazetv",
+      "youtube:cazetv",
+      "youtube:433br",
+      "youtube:sofascore"
+    ]
+  }
+}
