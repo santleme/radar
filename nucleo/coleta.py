@@ -1,97 +1,52 @@
-"""Banco de métricas e fontes: yt-dlp de graça, ScrapeCreators se houver chave."""
-import json, os, re, sqlite3, subprocess, sys, threading, time
-import urllib.error, urllib.parse, urllib.request
+"""Olha as redes e guarda tudo na memória. Quem escolhe o que procurar é o agente; o limite é o tempo que ele der."""
+import json, re, subprocess, sys, threading, time, urllib.error, urllib.parse, unicodedata
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from email.utils import parsedate_to_datetime
 
-from .base import DADOS, DIA, MAX_CURTO, aviso, config
+from . import leitores
+from .base import DIA, MAX_CURTO
+from .memoria import banco, salvar
 
 YTDLP = [sys.executable, "-m", "yt_dlp", "--ignore-config", "--js-runtimes", "node",
          "--quiet", "--no-warnings", "--extractor-args", "youtube:lang=pt",  # sem isso os títulos vêm traduzidos
          "--socket-timeout", "15", "--retries", "2"]
 VAGAS = threading.Semaphore(8)  # processos yt-dlp ao mesmo tempo, somando todas as fontes
+SO_SHORTS = ("EgIQCQ==", "CAISAhAJ")  # filtro de Shorts: por relevância e por data
+FALHAS = (RuntimeError, OSError, KeyError, ValueError, subprocess.TimeoutExpired)
 
 
-# ---------- banco ----------
-def banco():
-    DADOS.mkdir(exist_ok=True)
-    db = sqlite3.connect(DADOS / "radar.db")
-    db.executescript("""
-    create table if not exists video(id text primary key, plataforma text, autor text, url text, titulo text,
-      publicado real, duracao real, seguidores integer);
-    create table if not exists metrica(video text, em real, views integer, likes integer, comentarios integer,
-      shares integer, saves integer, primary key(video, em));
-    create table if not exists nicho_video(nicho text, video text, primary key(nicho, video));
-    """)
-    if "som" not in [c[1] for c in db.execute("pragma table_info(video)")]:
-        db.execute("alter table video add column som text")
-    return db
-
-
-def salvar(db, nicho, videos):
-    agora = time.time()
-    for v in videos:
-        db.execute("""insert into video(id,plataforma,autor,url,titulo,publicado,duracao,seguidores,som)
-          values(:id,:plataforma,:autor,:url,:titulo,:publicado,:duracao,:seguidores,:som)
-          on conflict(id) do update set titulo=coalesce(excluded.titulo,titulo), autor=coalesce(excluded.autor,autor),
-          publicado=coalesce(excluded.publicado,publicado), duracao=coalesce(excluded.duracao,duracao),
-          seguidores=coalesce(excluded.seguidores,seguidores), som=coalesce(excluded.som,som)""", v)
-        if not v.get("reaproveitado"):
-            db.execute("insert or replace into metrica values(?,?,?,?,?,?,?)",
-                       (v["id"], agora, v["views"], v["likes"], v["comentarios"], v["shares"], v["saves"]))
-        db.execute("insert or ignore into nicho_video values(?,?)", (nicho, v["id"]))
-    db.commit()
-
-
-# ---------- formatos ----------
+# ---------- formato único ----------
 def video(plataforma, id, autor, url, titulo, publicado, **m):
     if isinstance(publicado, str):
         publicado = datetime.fromisoformat(publicado.replace("Z", "+00:00")).timestamp()
-    base = dict.fromkeys(("views", "likes", "comentarios", "shares", "saves", "duracao", "seguidores", "som"))
+    base = dict.fromkeys(("views", "likes", "comentarios", "shares", "saves", "duracao", "seguidores", "som", "capa", "data_exata", "ordem"))
     return {**base, **m, "id": f"{plataforma}:{id}", "plataforma": plataforma, "autor": (autor or "").lstrip("@") or None,
-            "url": url, "titulo": (titulo or "").replace("\n", " ")[:200], "publicado": publicado}
-
-
-def som(faixa, artista):
-    """Só músicas e sons com nome: "som original" é a voz do próprio autor."""
-    if not faixa or re.match(r"(som original|original sound|sonido original)", faixa, re.I):
-        return None
-    return f"{faixa} · {artista}" if artista else faixa
+            "url": url, "titulo": (titulo or "").replace("\n", " ")[:300], "publicado": publicado}
 
 
 def de_ytdlp(d):
-    p = "tiktok" if "tiktok" in (d.get("extractor") or d.get("ie_key") or "").lower() else "youtube"
-    autor = d.get("uploader") if p == "tiktok" else d.get("uploader_id") or d.get("channel_id")
-    url = (f"https://www.tiktok.com/@{autor}/video/{d['id']}" if p == "tiktok"
-           else f"https://www.youtube.com/shorts/{d['id']}")
+    p = next((r for r in ("tiktok", "instagram") if r in (d.get("extractor") or d.get("ie_key") or "").lower()), "youtube")
+    autor = d.get("uploader") if p == "tiktok" else d.get("uploader_id") or d.get("channel") or d.get("channel_id")
+    url = {"tiktok": f"https://www.tiktok.com/@{autor}/video/{d['id']}", "youtube": f"https://www.youtube.com/shorts/{d['id']}",
+           "instagram": f"https://www.instagram.com/reel/{d['id']}/"}[p]
+    som = " · ".join(filter(None, (d.get("track"), d.get("artist")))) or None
     return video(p, d["id"], autor, url, d.get("title") or d.get("description"), d.get("timestamp"),
                  views=d.get("view_count"), likes=d.get("like_count"), comentarios=d.get("comment_count"),
                  shares=d.get("repost_count"), saves=d.get("save_count"), duracao=d.get("duration"),
-                 seguidores=d.get("channel_follower_count"), som=som(d.get("track"), d.get("artist")))
+                 seguidores=d.get("channel_follower_count"), som=som, capa=d.get("thumbnail"),
+                 data_exata=int(d.get("timestamp") is not None))
 
 
-def de_tiktok_api(i):
-    i = i.get("aweme_info", i)
-    s, a = i.get("statistics", {}), i.get("author", {})
-    ms = i.get("video", {}).get("duration")
-    return video("tiktok", i["aweme_id"], a.get("unique_id"),
-                 f"https://www.tiktok.com/@{a.get('unique_id')}/video/{i['aweme_id']}", i.get("desc"), i.get("create_time"),
-                 views=s.get("play_count"), likes=s.get("digg_count"), comentarios=s.get("comment_count"),
-                 shares=s.get("share_count"), saves=s.get("collect_count"), duracao=ms / 1000 if ms else None,
-                 seguidores=a.get("follower_count"),
-                 som=som(i.get("music", {}).get("title"), i.get("music", {}).get("author")))
+def de_pagina(v, rede, canal):
+    quando = time.time() - v["idade_dias"] * DIA if v["idade_dias"] is not None else None
+    url = v.get("url") or f"https://www.youtube.com/shorts/{v['id']}"
+    return video(rede, v["id"], canal, url, v["titulo"], quando, views=v["views"], capa=v.get("capa"),
+                 data_exata=int(rede == "tiktok"), ordem=v.get("ordem"))
 
 
-def de_instagram_api(i):
-    dono, codigo, cap = i.get("owner") or i.get("user") or {}, i.get("shortcode") or i["code"], i.get("caption")
-    return video("instagram", codigo, dono.get("username"), f"https://www.instagram.com/reel/{codigo}/",
-                 cap.get("text") if isinstance(cap, dict) else cap, i.get("taken_at"),
-                 views=i.get("play_count") or i.get("video_play_count") or i.get("video_view_count"),
-                 likes=i.get("like_count"), comentarios=i.get("comment_count"), duracao=i.get("video_duration"),
-                 seguidores=dono.get("follower_count"))
-
-
-# ---------- fontes ----------
+# ---------- leitura rápida, com yt-dlp de reserva ----------
 def ytdlp(*args, timeout=90):
     with VAGAS:
         r = subprocess.run([*YTDLP, *args], capture_output=True, text=True, timeout=timeout)
@@ -101,161 +56,177 @@ def ytdlp(*args, timeout=90):
     return linhas
 
 
-def detalhes(id):
-    try:
-        return [de_ytdlp(d) for d in ytdlp("--no-playlist", "--skip-download", "-j", f"https://www.youtube.com/shorts/{id}")]
-    except (RuntimeError, subprocess.TimeoutExpired) as e:
-        aviso(f"  aviso: youtube {id}: {e}")
-        return []
-
-
-def guardados(ids):
-    """Vídeos cuja medição ainda vale: 6 h para os recentes, 7 dias para os com mais de 30 dias."""
-    db, agora = banco(), time.time()
-    marcas = ",".join("?" * len(ids))
-    cur = db.execute(f"""select v.*, m.views, m.likes, m.comentarios, m.shares, m.saves, m.em from video v
-      join metrica m on m.video=v.id and m.em=(select max(em) from metrica where video=v.id)
-      where v.id in ({marcas})""", [f"youtube:{i}" for i in ids])
-    nomes = [c[0] for c in cur.description]
-    achados = [dict(zip(nomes, l), reaproveitado=True) for l in cur]
-    db.close()
-    return {v["id"].partition(":")[2]: v for v in achados if v["publicado"]
-            and agora - v["em"] < (7 * DIA if agora - v["publicado"] > 30 * DIA else DIA / 4)}
+def detalhe(url, publico=True):
+    """A ficha completa de um vídeo. Com publico, traz também os comentários mais votados e a curva de replay."""
+    extra = ["--write-comments", "--extractor-args", "youtube:lang=pt;max_comments=30,30,0,0;comment_sort=top"] if publico else []
+    d = ytdlp("--no-playlist", "--skip-download", *extra, "-j", url)[0]
+    return {**de_ytdlp(d), "comentario": [[c["text"][:300], c.get("like_count") or 0] for c in d.get("comments") or [] if c["text"].strip()],
+            "replay": [[round(p["start_time"], 1), round(p["value"], 2)] for p in d.get("heatmap") or []]}
 
 
 def detalhar(ids):
-    # A lista de Shorts não traz views nem data, então cada vídeo novo é consultado.
-    prontos = guardados(ids)
+    def um(id):
+        try:
+            return [detalhe(f"https://www.youtube.com/shorts/{id}", publico=False)]
+        except (*FALHAS, IndexError):
+            return []
+
     with ThreadPoolExecutor(8) as ex:
-        novos = [v for lote in ex.map(detalhes, [i for i in ids if i not in prontos]) for v in lote]
-    return list(prontos.values()) + novos
+        return [v for lote in ex.map(um, ids) for v in lote]
 
 
-def tem_chave():
-    return bool(os.environ.get("SCRAPECREATORS_API_KEY"))
+def canal_reserva(rede, nome):
+    if rede == "tiktok":
+        return [{**de_ytdlp(d), "autor": nome} for d in ytdlp("--flat-playlist", "--playlist-end", "30", "-j", f"https://www.tiktok.com/@{nome}")]
+    return detalhar([d["id"] for d in ytdlp("--flat-playlist", "--playlist-end", "15", "-j", f"https://www.youtube.com/@{nome}/shorts")])
 
 
-def api(caminho, **params):
-    url = f"https://api.scrapecreators.com{caminho}?{urllib.parse.urlencode(params)}"
-    req = urllib.request.Request(url, headers={"x-api-key": os.environ["SCRAPECREATORS_API_KEY"], "User-Agent": "radar/0.1"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            d = json.load(r)
-    except urllib.error.HTTPError as e:
-        raise RuntimeError(f"ScrapeCreators {caminho}: HTTP {e.code} {e.read()[:200].decode(errors='replace')}")
-    aviso(f"  ScrapeCreators {caminho}: restam {d.get('credits_remaining')} créditos")
-    return d
-
-
-def perfil(alvo, limite):
-    plataforma, _, nome = alvo.partition(":")
-    nome = nome.lstrip("@")
-    if plataforma == "youtube":
-        base = f"https://www.youtube.com/channel/{nome}" if re.fullmatch(r"UC[\w-]{22}", nome) else f"https://www.youtube.com/@{nome}"
-        return detalhar([d["id"] for d in ytdlp("--flat-playlist", "--playlist-end", str(limite), "-j", base + "/shorts")])
-    if plataforma == "tiktok":
-        if tem_chave():
-            return [de_tiktok_api(i) for i in api("/v3/tiktok/profile/videos", handle=nome).get("aweme_list", [])][:limite]
-        vs = [de_ytdlp(d) for d in ytdlp("--flat-playlist", "--playlist-end", str(limite), "-j", f"https://www.tiktok.com/@{nome}")]
-        for v in vs:
-            v["autor"] = nome
-        return vs
-    if plataforma == "instagram":
-        if not tem_chave():
-            raise RuntimeError("perfil do Instagram exige SCRAPECREATORS_API_KEY")
-        vs = [de_instagram_api(i.get("media", i)) for i in api("/v1/instagram/user/reels", handle=nome).get("items", [])][:limite]
-        for v in vs:
-            v["autor"] = nome
-        return vs
-    raise RuntimeError(f"plataforma desconhecida em {alvo!r}; use tiktok:, youtube: ou instagram:")
-
-
-def busca_youtube(termo, limite):
-    achados = ytdlp("--flat-playlist", "-j", f"ytsearch{limite * 3}:{termo} shorts")
-    return detalhar([d["id"] for d in achados if (d.get("duration") or 9999) <= MAX_CURTO][:limite])
-
-
-def recentes_youtube(termo, limite=15):
-    """Shorts da semana pelo yt-dlp: busca com filtro de data mais a página da hashtag."""
+def termo_reserva(termo):
     semana = "https://www.youtube.com/results?" + urllib.parse.urlencode({"search_query": f"{termo} shorts", "sp": "EgQIAxAB"})
     tag = f"https://www.youtube.com/hashtag/{urllib.parse.quote(re.sub(r'\W', '', termo.lower()))}/shorts"
     ids = []
     for url in (semana, tag):
         try:
-            achados = ytdlp("--flat-playlist", "--playlist-end", "50", "-j", url)
-            ids += [d["id"] for d in achados if (d.get("duration") or 0) <= MAX_CURTO][:limite]
-        except RuntimeError as e:
-            aviso(f"  aviso: {url}: {e}")
+            ids += [d["id"] for d in ytdlp("--flat-playlist", "--playlist-end", "50", "-j", url) if (d.get("duration") or 0) <= MAX_CURTO][:15]
+        except RuntimeError:
+            continue
     return detalhar(list(dict.fromkeys(ids)))
 
 
-def busca_tiktok(termo, limite):
-    d = api("/v1/tiktok/search/keyword", query=termo, date_posted="this-month", sort_by="most-liked", region="BR")
-    return [de_tiktok_api(i) for i in d.get("search_item_list", [])][:limite]
+def hashtags(termo):
+    junto = re.sub(r"\W", "", termo.lower())
+    sem_acento = "".join(c for c in unicodedata.normalize("NFD", junto) if not unicodedata.combining(c))
+    return list(dict.fromkeys([junto, sem_acento]))
 
 
-def busca_instagram(termo, limite):
-    d = api("/v2/instagram/reels/search", query=termo, date_posted="last-month", language="pt", region="BR")
-    return [de_instagram_api(i) for i in d.get("reels", [])][:limite]
-
-
-# ---------- comandos ----------
 def endereco(alvo):
-    """Aceita 'tiktok:nome', '@nome' com rede ou qualquer link de perfil ou vídeo."""
-    m = re.search(r"tiktok\.com/@([\w.\-]+)", alvo)
-    if m:
-        return f"tiktok:{m[1]}"
-    m = re.search(r"youtube\.com/(?:@([\w.\-]+)|channel/(UC[\w-]{22}))", alvo)
-    if m:
-        return f"youtube:{m[1] or m[2]}"
-    m = re.search(r"(?:youtube\.com/(?:shorts/|watch\?v=)|youtu\.be/)([\w-]{11})", alvo)
-    if m:
-        achado = detalhes(m[1])
-        if achado:
-            return f"youtube:{achado[0]['autor']}"
-    if re.fullmatch(r"(tiktok|youtube|instagram):@?[\w.\-]+", alvo):
-        return alvo.replace("@", "")
-    raise RuntimeError(f"não entendi {alvo!r}; use um link ou tiktok:nome")
+    """'tiktok:nome' e links de perfil viram (rede, nome). Qualquer outra coisa é termo e devolve None."""
+    m = (re.search(r"(tiktok)\.com/@([\w.\-]+)", alvo) or re.search(r"(youtube)\.com/@([^/?\s]+)", alvo)
+         or re.fullmatch(r"(tiktok|youtube):@?([^\s/]+)", alvo))
+    return (m[1], urllib.parse.unquote(m[2])) if m else None
 
 
-def coletar(nicho=None, limite=20, canais=3):
-    cfg, db, erros, resumo = config(), banco(), [], {}
-    if not tem_chave():
-        aviso("sem SCRAPECREATORS_API_KEY: busca só no YouTube; TikTok por perfil; Instagram fora")
+def entender(db, alvo):
+    """O que o agente escreveu é um vídeo, um canal ou um termo?"""
+    conhecido = db.execute("select url from video where id=?", (alvo,)).fetchone()
+    if conhecido:
+        return "video", conhecido[0]
+    if re.match(r"https?://", alvo) and re.search(r"/video/\d|/shorts/|watch\?v=|youtu\.be/|/reels?/|/p/|vm\.tiktok|tiktok\.com/t/", alvo):
+        return "video", alvo
+    canal = endereco(alvo)
+    if not canal and alvo.startswith("http"):
+        raise RuntimeError(f"não entendi o link {alvo!r}; aceito vídeo ou perfil do TikTok, YouTube e Instagram")
+    return ("canal", canal) if canal else ("termo", alvo)
 
-    def uma(tarefa):
-        rotulo, fn, *args = tarefa
+
+def respira(rede):
+    """Um tema enorme voltou vazio? Então o site mudou, e não é o tema que não existe."""
+    try:
+        return bool(leitores.busca_youtube("futebol", SO_SHORTS[0]) if rede == "youtube" else leitores.pagina_tiktok("tag/futebol")[0])
+    except FALHAS:
+        return False
+
+
+def buscar(alvos, segundos=45, redes=("youtube", "tiktok"), pais="BR"):
+    """Lê termos, canais e vídeos até o tempo acabar. Todo canal que aparece é lido inteiro, porque é ele que dá a régua.
+
+    O que foi pedido pelo nome é sempre relido; canal só descoberto no caminho espera 3 h."""
+    fim, db, erros, trava = time.time() + segundos, banco(), {}, threading.Lock()
+    lidos_ha_pouco = {a for a, em in db.execute("select alvo, em from leitura") if time.time() - em < 3 * 3600}
+    donos = dict(db.execute("select id, autor from video where plataforma='youtube' and autor is not null"))
+    vistos, sobra, reserva, tamanhos = set(), [], set(), {}
+
+    def tentar(fn, *args):
         try:
-            return rotulo, [v for v in fn(*args) if (v["duracao"] or 0) <= MAX_CURTO], None
-        except (RuntimeError, subprocess.TimeoutExpired, urllib.error.URLError, KeyError) as e:
-            return rotulo, [], f"{rotulo}: {type(e).__name__} {e}"
+            return fn(*args)
+        except urllib.error.HTTPError as e:
+            if e.code not in (400, 401, 404):  # não existe, ou o dono não deixa incorporar
+                erros[f"HTTP {e.code}"] = e.url
+        except FALHAS as e:
+            erros[type(e).__name__] = str(e)[:200]
 
-    def rodada(n, tarefas):
-        achados = []
-        with ThreadPoolExecutor(4) as ex:  # a rede é paralela; só esta thread escreve no banco
-            for rotulo, vs, erro in ex.map(uma, tarefas):
-                com_views = [v for v in vs if v["views"] is not None]
-                salvar(db, n, com_views)
-                resumo[n] = resumo.get(n, 0) + len(com_views)
-                aviso(f"  {rotulo}: {erro or f'{len(com_views)} vídeos'}")
-                erros.extend([erro] if erro else [])
-                achados += vs  # a busca do Instagram vem sem views, mas ainda revela canais
-        return achados
+    def guardar(videos, termo=None):
+        with trava:
+            salvar(db, videos, termo)
+            vistos.update(v["id"] for v in videos)
 
-    for n, c in cfg.items():
-        if nicho not in (None, n):
-            continue
-        aviso(n)
-        buscas = [("youtube", busca_youtube)] + ([("tiktok", busca_tiktok), ("instagram", busca_instagram)] if tem_chave() else [])
-        achados = rodada(n, [(f"busca {nome} {t!r}", fn, t, limite) for t in c.get("buscas", []) for nome, fn in buscas])
-        perfis = c.get("perfis", [])
-        # Um achado de busca só vira "fora da curva" comparado ao próprio canal.
-        vistos, novos = {p.lower() for p in perfis}, []
-        recentes = [v for v in achados if v["autor"] and v["publicado"] and time.time() - v["publicado"] < 90 * DIA]
-        for v in sorted(recentes, key=lambda v: -(v["views"] or v["likes"] or 0)):
-            alvo = f"{v['plataforma']}:{v['autor']}"
-            if alvo.lower() not in vistos and sum(p.startswith(v["plataforma"] + ":") for p in novos) < canais:
-                vistos.add(alvo.lower())
-                novos.append(alvo)
-        rodada(n, [(p, perfil, p, limite) for p in [*perfis, *novos]])
-    return {"videos_por_nicho": resumo, "erros": erros}
+    def em_paralelo(fn, itens, rotulo):
+        def um(item):
+            if time.time() > fim:
+                return item, None, True
+            return item, tentar(fn, item), False
+        feitos = []
+        for item, r, tarde in ex.map(um, itens):
+            sobra.extend([rotulo(item)] if tarde else [])
+            feitos += [(item, r)] if r else []
+        return feitos
+
+    pedidos = [(a, *entender(db, a)) for a in alvos]
+    termos = [a for a, tipo, _ in pedidos if tipo == "termo"]
+    canais = dict.fromkeys(e for _, tipo, e in pedidos if tipo == "canal")
+    nomeados, lidos = {":".join(c) for c in canais}, {}
+    with ThreadPoolExecutor(8) as ex:
+        for (a, _), v in em_paralelo(lambda p: detalhe(p[1]), [(a, e) for a, tipo, e in pedidos if tipo == "video"], lambda p: p[0]):
+            guardar([v])
+            if v["views"] is not None:
+                lidos[a] = v["id"]
+            if v["autor"] and v["plataforma"] != "instagram":
+                canais.setdefault((v["plataforma"], v["autor"]))
+        if "youtube" in redes and termos:
+            por_termo = em_paralelo(lambda p: leitores.busca_youtube(*p, pais), [(t, f) for t in termos for f in SO_SHORTS], lambda p: f"youtube {p[0]}")
+            if not por_termo and not respira("youtube"):
+                reserva.add("youtube")
+                for t, vs in em_paralelo(termo_reserva, termos, str):
+                    guardar(vs, t)
+                    canais.update(dict.fromkeys(("youtube", v["autor"]) for v in vs if v["autor"]))
+            origem = {}
+            for (t, _), vs in por_termo:
+                for v in vs:
+                    origem.setdefault(v["id"], (t, v))
+            novos_primeiro = sorted(origem, key=lambda i: origem[i][1]["idade_dias"] or 9999)
+            for i, (canal, titulo) in em_paralelo(lambda i: (donos[f"youtube:{i}"], None) if f"youtube:{i}" in donos else leitores.dono_youtube(i), novos_primeiro, lambda i: f"youtube:{i}"):
+                nome = urllib.parse.unquote(canal.rpartition("@")[2])
+                t, v = origem[i]
+                guardar([de_pagina({**v, "titulo": titulo or v["titulo"]}, "youtube", nome)], t)
+                canais.setdefault(("youtube", nome))
+        if "tiktok" in redes and termos:
+            pares = [(t, h) for t in termos for h in hashtags(t)]
+            por_tag = em_paralelo(lambda p: leitores.pagina_tiktok(f"tag/{p[1]}"), pares, lambda p: f"tiktok #{p[1]}")
+            if not any(vs for _, (vs, _) in por_tag) and not respira("tiktok"):
+                reserva.add("tiktok")  # sem busca por tema: parte de quem já apareceu nele
+                marcas = ",".join("?" * len(termos))
+                canais.update(dict.fromkeys(db.execute(f"select distinct 'tiktok', autor from video join achado on video.id=achado.video where plataforma='tiktok' and termo in ({marcas})", termos)))
+            for (t, h), (vs, total) in por_tag:
+                tamanhos[h] = total
+                guardar([de_pagina(v, "tiktok", v["canal"]) for v in vs], t)
+                canais.update(dict.fromkeys(("tiktok", v["canal"]) for v in vs))
+
+        def ler_canal(c):
+            rede, nome = c
+            if rede in reserva:
+                return canal_reserva(rede, nome)
+            if rede == "tiktok":
+                vs = [de_pagina(v, rede, nome) for v in leitores.pagina_tiktok(f"@{nome}")[0]]
+            else:
+                vs = [de_pagina({**v, "ordem": i}, rede, nome) for i, v in enumerate(leitores.canal_youtube(f"https://www.youtube.com/@{urllib.parse.quote(nome)}", pais))]
+            return vs or canal_reserva(rede, nome)
+
+        for (rede, nome), vs in em_paralelo(ler_canal, [c for c in canais if ":".join(c) in nomeados or ":".join(c) not in lidos_ha_pouco], ":".join):
+            with trava:  # quem saiu da página não tem mais lugar conhecido
+                db.execute("update video set ordem=null where plataforma=? and autor=?", (rede, nome))
+            guardar(vs)
+            with trava:
+                db.execute("insert or replace into leitura values(?,?)", (f"{rede}:{nome}", time.time()))
+                db.commit()
+            lidos.update({a: f"{rede}:{nome}" for a, tipo, e in pedidos if tipo == "canal" and e == (rede, nome)})
+    db.close()
+    return {"videos_lidos": len(vistos), "canais": len(canais), "nao_deu_tempo": len(sobra), "exemplos_do_que_faltou": sobra[:5],
+            "hashtags_tiktok_views": tamanhos, "leitura_de_reserva": sorted(reserva), "lidos": lidos, "erros": erros}
+
+
+def momento(pais="BR"):
+    """Buscas em alta no Google agora, com as manchetes que explicam cada uma."""
+    ns = {"ht": "https://trends.google.com/trending/rss"}
+    raiz = ET.fromstring(leitores.abrir(f"https://trends.google.com/trending/rss?geo={pais}"))
+    return [{"assunto": i.findtext("title"), "buscas": i.findtext("ht:approx_traffic", namespaces=ns), "desde": parsedate_to_datetime(i.findtext("pubDate")).astimezone().strftime("%Y-%m-%d %H:%M"),
+             "manchetes": [x.text for x in i.findall("ht:news_item/ht:news_item_title", ns)]} for i in raiz.iter("item")]

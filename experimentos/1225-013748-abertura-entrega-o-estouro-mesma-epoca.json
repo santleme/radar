@@ -1,0 +1,734 @@
+{
+  "pergunta": "abertura entrega o estouro, mesma epoca",
+  "sql": "with e as (select * from (select *, row_number() over(partition by rede, canal order by vezes desc) r from videos where canal_n>12 and canal_mediana>1000 and ordem is not null and canal not in (select v.canal from notas n join videos v on v.id=n.video)) where r=1 and vezes>5 order by random() limit 18)\nselect id, 'estouro' grupo from e union all\nselect id, 'comum' from (select v.id, row_number() over(partition by v.rede, v.canal order by abs(v.ordem-e.ordem)) r from videos v join e on e.canal=v.canal and e.rede=v.rede and e.id<>v.id where v.vezes between 0.5 and 2) where r=1\n",
+  "em": "2026-12-25 01:37",
+  "videos": [
+    {
+      "n": 1,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:9vwqujMOUMM",
+      "rede": "youtube",
+      "canal": "icarolermen",
+      "url": "https://www.youtube.com/shorts/9vwqujMOUMM",
+      "titulo": "APRENDA A FAZER FLEXÃO! 💪🔥 #gym #academia #brasilfisiculturismoefitness",
+      "views": 59000,
+      "vezes": 14.39,
+      "canal_n": 44,
+      "idade_dias": 3.01,
+      "ordem": 11,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 2,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:EeaJHQhIp0E",
+      "rede": "youtube",
+      "canal": "Coisinhasdamarii",
+      "url": "https://www.youtube.com/shorts/EeaJHQhIp0E",
+      "titulo": "Bombom de uva na travessa 😮‍💨 #receitafacies #doces #receitas",
+      "views": 449000,
+      "vezes": 1.94,
+      "canal_n": 21,
+      "idade_dias": null,
+      "ordem": 13,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 3,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:NgNlbIfeTpA",
+      "rede": "youtube",
+      "canal": "forcafit2024",
+      "url": "https://www.youtube.com/shorts/NgNlbIfeTpA",
+      "titulo": "O colega e a força sobrenatural 😂 #treino #academia #força",
+      "views": 57000,
+      "vezes": 6.2,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 12,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 4,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:Ak-1xjoWNaw",
+      "rede": "youtube",
+      "canal": "PSG",
+      "url": "https://www.youtube.com/shorts/Ak-1xjoWNaw",
+      "titulo": "Always together! ❤️💙",
+      "views": 2700000,
+      "vezes": 32.53,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 13,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 5,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:vmk6_KV5e2E",
+      "rede": "youtube",
+      "canal": "matheusilva.personal",
+      "url": "https://www.youtube.com/shorts/vmk6_KV5e2E",
+      "titulo": "O FAZ TUDO DA ACADEMIA 😂 #humor #comedia #academia # #viral #fitness",
+      "views": 21000,
+      "vezes": 1.83,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 10,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 6,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:zJUF9qIo63g",
+      "rede": "youtube",
+      "canal": "PSG",
+      "url": "https://www.youtube.com/shorts/zJUF9qIo63g",
+      "titulo": "The moment is ours! 🏆",
+      "views": 84000,
+      "vezes": 0.9,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 14,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 7,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:0qUGD9um2uk",
+      "rede": "youtube",
+      "canal": "FocoDiario001",
+      "url": "https://www.youtube.com/shorts/0qUGD9um2uk",
+      "titulo": "QUE MAQUINA É ESSA? 🧐🌱 #maromba #academia #renatocariani #juliobalestrin #musculação",
+      "views": 36000,
+      "vezes": 1.22,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 20,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 8,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:O6BRAFHr2wU",
+      "rede": "youtube",
+      "canal": "equipegym",
+      "url": "https://www.youtube.com/shorts/O6BRAFHr2wU",
+      "titulo": "E testo pra meter 💪🏻💀 #equipegym #gym #evolução #academia #projetomotivacao #fitness #cariani",
+      "views": 20000,
+      "vezes": 0.91,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 31,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 9,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:2bndG_6EFZ0",
+      "rede": "youtube",
+      "canal": "equipegym",
+      "url": "https://www.youtube.com/shorts/2bndG_6EFZ0",
+      "titulo": "Ratinha de treino ? 💪🏻 #equipegym #gym #evolução #academia #fitness #gymeveryday",
+      "views": 165000,
+      "vezes": 8.25,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 32,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 10,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:jCKB8gKu9As",
+      "rede": "youtube",
+      "canal": "amandarodriguesb_",
+      "url": "https://www.youtube.com/shorts/jCKB8gKu9As",
+      "titulo": "LALA ERA EMO…",
+      "views": 186000,
+      "vezes": 10.94,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 45,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 11,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:HGVQ7AvChW4",
+      "rede": "youtube",
+      "canal": "dimizeira",
+      "url": "https://www.youtube.com/shorts/HGVQ7AvChW4",
+      "titulo": "Se inscreve @dimizeira #futebol #soccer",
+      "views": 1800000,
+      "vezes": 81.82,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 6,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 12,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:9eQA2LpE1vo",
+      "rede": "youtube",
+      "canal": "dimizeira",
+      "url": "https://www.youtube.com/shorts/9eQA2LpE1vo",
+      "titulo": "Se inscreve @dimizeira #futebol #soccer",
+      "views": 15000,
+      "vezes": 0.58,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 5,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 13,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:91AfDVm1enc",
+      "rede": "youtube",
+      "canal": "helena_pessoaa",
+      "url": "https://www.youtube.com/shorts/91AfDVm1enc",
+      "titulo": "Amaram? #makeup #makeupartist #makeupchallenge #maquiagem",
+      "views": 27000,
+      "vezes": 0.69,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 16,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 14,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:HF1HR4z-mQE",
+      "rede": "youtube",
+      "canal": "ReceitaFácilDC",
+      "url": "https://www.youtube.com/shorts/HF1HR4z-mQE",
+      "titulo": "Mousse de chocolate com calda de morango",
+      "views": 6900,
+      "vezes": 1.41,
+      "canal_n": 13,
+      "idade_dias": null,
+      "ordem": 1,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 15,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:4BqjGqWKLmg",
+      "rede": "youtube",
+      "canal": "manucristaltz",
+      "url": "https://www.youtube.com/shorts/4BqjGqWKLmg",
+      "titulo": "receitas que crianças podem fazer! ❤ (sem mexer no fogo) ┆13:10┆ 𝕥𝕒𝕘𝕤 : #viralvideo #flyp #naoflopa",
+      "views": 240000,
+      "vezes": 19.2,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 20,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 16,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:sl1rkLfx2fw",
+      "rede": "youtube",
+      "canal": "helena_pessoaa",
+      "url": "https://www.youtube.com/shorts/sl1rkLfx2fw",
+      "titulo": "Querem o resultado?? #makeup #makeupartist #makeupchallenge #maquiagem",
+      "views": 737000,
+      "vezes": 19.39,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 18,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 17,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:RBTB_kg5ths",
+      "rede": "youtube",
+      "canal": "FocoDiario001",
+      "url": "https://www.youtube.com/shorts/RBTB_kg5ths",
+      "titulo": "SHAPE DE PRAIA vs DE PALCO! 💪🏻🥶🔥 #maromba #academia #juliobalestrin #renatocariani #musculação",
+      "views": 566000,
+      "vezes": 19.19,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 22,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 18,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:Kip9l1SIyy8",
+      "rede": "youtube",
+      "canal": "manucristaltz",
+      "url": "https://www.youtube.com/shorts/Kip9l1SIyy8",
+      "titulo": "impossível 😱 ┆13:40┆ ੮คᏀઽ: #viralvideo #roblox #naofloppa #flyp",
+      "views": 13000,
+      "vezes": 1.0,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 19,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 19,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:VNPfcOE-iKg",
+      "rede": "youtube",
+      "canal": "PitasDPrima",
+      "url": "https://www.youtube.com/shorts/VNPfcOE-iKg",
+      "titulo": "Merecemos ganhar? 🧐💚...#futebol #jogador #x1 #fut7",
+      "views": 13000,
+      "vezes": 1.08,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 42,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 20,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:04lOw3oGqzc",
+      "rede": "youtube",
+      "canal": "ReceitaFácilDC",
+      "url": "https://www.youtube.com/shorts/04lOw3oGqzc",
+      "titulo": "Mousse de maracujá econômico",
+      "views": 70000,
+      "vezes": 14.29,
+      "canal_n": 13,
+      "idade_dias": null,
+      "ordem": 4,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 21,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:wN14QVhqf60",
+      "rede": "youtube",
+      "canal": "PitasDPrima",
+      "url": "https://www.youtube.com/shorts/wN14QVhqf60",
+      "titulo": "Quando pega na veia 🤤...#futebol #jogador #x1 #fut7",
+      "views": 1300000,
+      "vezes": 108.33,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 47,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 22,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:-3KmRrma49M",
+      "rede": "youtube",
+      "canal": "forcafit2024",
+      "url": "https://www.youtube.com/shorts/-3KmRrma49M",
+      "titulo": "O colega e o treino de força 😂 #treino #força #academia",
+      "views": 5300,
+      "vezes": 0.58,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 11,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 23,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:MTu7hvnA5e8",
+      "rede": "youtube",
+      "canal": "icarolermen",
+      "url": "https://www.youtube.com/shorts/MTu7hvnA5e8",
+      "titulo": "TREINO COMPLETO DE BÍCEPS! 💪 #gym #academia #brasilfisiculturismoefitness",
+      "views": 6500,
+      "vezes": 1.59,
+      "canal_n": 44,
+      "idade_dias": null,
+      "ordem": 10,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 24,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:g1IxBrgHDf0",
+      "rede": "youtube",
+      "canal": "amandarodriguesb_",
+      "url": "https://www.youtube.com/shorts/g1IxBrgHDf0",
+      "titulo": "LUANA NÃO É MAIS A MESMA…",
+      "views": 19000,
+      "vezes": 1.12,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 46,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 25,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:Cu3QEhsawNA",
+      "rede": "youtube",
+      "canal": "makespravoce",
+      "url": "https://www.youtube.com/shorts/Cu3QEhsawNA",
+      "titulo": "💋💋💋",
+      "views": 40000,
+      "vezes": 1.74,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 8,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 26,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:F0iGetJmuUk",
+      "rede": "youtube",
+      "canal": "carlaeduarda031",
+      "url": "https://www.youtube.com/shorts/F0iGetJmuUk",
+      "titulo": "#piadascurtas #makeup #piada #maquiagem #historias",
+      "views": 1800000,
+      "vezes": 15.25,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 46,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 27,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:pcqyFdmKjwQ",
+      "rede": "youtube",
+      "canal": "geisecamargoconfeiteira",
+      "url": "https://www.youtube.com/shorts/pcqyFdmKjwQ",
+      "titulo": "Decorando o bolo de 18 anos do meu filho 💙",
+      "views": 41000,
+      "vezes": 1.52,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 47,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 28,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:LfuWVGjofA8",
+      "rede": "youtube",
+      "canal": "jessicafreitasmakeup",
+      "url": "https://www.youtube.com/shorts/LfuWVGjofA8",
+      "titulo": "MAQUIAGEM PRA QUEM NÃO SABE PASSAR BLUSH #maquiagem #truquesdemaquiagem #maquiagembrasil #makeup",
+      "views": 3400,
+      "vezes": 1.13,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 8,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 29,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:KbCxw9zbbYE",
+      "rede": "youtube",
+      "canal": "makespravoce",
+      "url": "https://www.youtube.com/shorts/KbCxw9zbbYE",
+      "titulo": "⭐",
+      "views": 192000,
+      "vezes": 8.35,
+      "canal_n": 48,
+      "idade_dias": null,
+      "ordem": 1,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 30,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:CTecoEKhcWY",
+      "rede": "youtube",
+      "canal": "jessicafreitasmakeup",
+      "url": "https://www.youtube.com/shorts/CTecoEKhcWY",
+      "titulo": "MAQUIAGEM PRA QUEM NÃO SABE PASSAR BLUSH #maquiagem #tutorialmakeup #truquesdemaquiagem",
+      "views": 352000,
+      "vezes": 117.33,
+      "canal_n": 46,
+      "idade_dias": 60.01,
+      "ordem": 9,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 31,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:oDOdvrmPBpQ",
+      "rede": "youtube",
+      "canal": "Coisinhasdamarii",
+      "url": "https://www.youtube.com/shorts/oDOdvrmPBpQ",
+      "titulo": "Sem condições para esse 😋😮‍💨 #receitas #receitafacies #lanche #pão",
+      "views": 8900000,
+      "vezes": 38.36,
+      "canal_n": 21,
+      "idade_dias": 60.01,
+      "ordem": 17,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 32,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:GnL836jHFe8",
+      "rede": "youtube",
+      "canal": "_sabrinabrito",
+      "url": "https://www.youtube.com/shorts/GnL836jHFe8",
+      "titulo": "💃🔥😍👏✨#antesedepois #emagrecimento #transformacao #fitness #evolucao",
+      "views": 123000,
+      "vezes": 1.78,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 18,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 33,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:qebaZfe4SF4",
+      "rede": "youtube",
+      "canal": "matheusilva.personal",
+      "url": "https://www.youtube.com/shorts/qebaZfe4SF4",
+      "titulo": "#academia #foryou",
+      "views": 696000,
+      "vezes": 60.52,
+      "canal_n": 46,
+      "idade_dias": null,
+      "ordem": 11,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 34,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:xou_BoCczLI",
+      "rede": "youtube",
+      "canal": "carlaeduarda031",
+      "url": "https://www.youtube.com/shorts/xou_BoCczLI",
+      "titulo": "#piadascurtas #makeup #piada #maquiagem #historias",
+      "views": 118000,
+      "vezes": 0.9,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 45,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    },
+    {
+      "n": 35,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:UAZuQPwnO1E",
+      "rede": "youtube",
+      "canal": "_sabrinabrito",
+      "url": "https://www.youtube.com/shorts/UAZuQPwnO1E",
+      "titulo": "❤️🥰💪🏼 Juntos em todas as fases!#casal #amor #evolução #transformação #fitness",
+      "views": 1200000,
+      "vezes": 17.39,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 19,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "duas_pessoas_em_cena": true
+      }
+    },
+    {
+      "n": 36,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:ZX32jwQtbeo",
+      "rede": "youtube",
+      "canal": "geisecamargoconfeiteira",
+      "url": "https://www.youtube.com/shorts/ZX32jwQtbeo",
+      "titulo": "Você pagaria esse valor nesse bolo?",
+      "views": 5200000,
+      "vezes": 192.59,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 46,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "duas_pessoas_em_cena": false
+      }
+    }
+  ],
+  "modelo": "claude-opus-5-6",
+  "pontaria": {
+    "acertos": 22,
+    "de": 36,
+    "acaso": 18.0
+  },
+  "conclusao": "Título fixo e duas pessoas em cena não separam. Palpite pela capa: 22 de 36, dentro da sorte."
+}

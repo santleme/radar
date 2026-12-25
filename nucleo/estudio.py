@@ -1,22 +1,15 @@
 """Transforma um roteiro em vídeos prontos: ffmpeg corta as cenas, o hypit desenha o texto. Tudo local.
 
-producoes/<nome>/roteiro.json:
-{ "hook": "<arquivo em hooks/ sem .md>", "aposta": "por que deve prender",
-  "versoes": { "a": {
-      "titulo": "texto fixo no topo",          # opcional; "titulo_ate": segundos para sair antes do fim
-      "topo": "imagem.png",                     # opcional; prova parada no topo, no lugar do título
-      "som": "musica.mp3",                      # opcional
-      "cenas": [ {"video": "../../meus-videos/x.mp4", "de": 0, "ate": 2.5,
-                  "texto": "fala na tela", "pb": false, "zoom": false} ] } } }
+O formato do roteiro está em skills/radar/SKILL.md.
 """
 import hashlib, json, re, subprocess, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from xml.sax.saxutils import escape
 
-from .base import HOOKS, PRODUCOES, RAIZ, gravar, hypit, ler
+from .base import DADOS, PRODUCOES, RAIZ, gravar, hypit, ler
 
 L, A, FPS = 1080, 1920, 30
-MOTOR = 2  # aumente quando o desenho mudar, para refazer os vídeos já prontos
+MOTOR = 4  # aumente quando o desenho mudar, para refazer os vídeos já prontos
 # Áreas livres dos botões do TikTok, Reels e Shorts: (topo, base) em pixels.
 AREAS = {"titulo": (170, 560), "texto": (1130, 1480)}
 LARGURA_TEXTO = 860
@@ -73,8 +66,8 @@ def sonda(arquivo):
 
 
 def planejar(pasta, versao):
-    """Valida o roteiro e devolve cenas em quadros, textos posicionados e avisos."""
-    cenas, textos, avisos, inicio = [], [], [], 0
+    """Valida o roteiro e devolve cenas em quadros e textos posicionados."""
+    cenas, textos, inicio = [], [], 0
     if not versao.get("cenas"):
         raise Erro("a versão não tem cenas")
     for i, c in enumerate(versao["cenas"], 1):
@@ -86,7 +79,7 @@ def planejar(pasta, versao):
         if not 0 <= de < ate <= info["dur"] + 0.05:
             raise Erro(f"cena {i}: trecho {de} a {ate} fora do vídeo, que tem {info['dur']:.2f} s")
         q = min(round((ate - de) * FPS), int((info["dur"] - de) * FPS))
-        cenas.append({**c, "arq": arq, "de": de, "quadros": q, "inicio": inicio, "audio": info["audio"]})
+        cenas.append({**c, "arq": arq, "de": de, "quadros": q, "inicio": inicio, "audio": info["audio"], "tamanho": f"{info['l']}x{info['a']}"})
         if c.get("texto"):
             textos.append({"area": "texto", "texto": c["texto"], "inicio": inicio, "quadros": q})
         inicio += q
@@ -102,16 +95,14 @@ def planejar(pasta, versao):
         t["tamanho"] = tamanho(t["linhas"], base - topo)
         if t["tamanho"] < 48:
             raise Erro(f"texto longo demais para ler no celular: {t['texto']!r}")
-        letras, seg = largura(t["texto"]), t["quadros"] / FPS
-        if letras / seg > 20:
-            avisos.append(f"{t['texto']!r} fica {seg:.1f} s na tela; precisa de {letras / 20:.1f} s para ser lido")
-    if not versao.get("topo") and not any(t["inicio"] == 0 for t in textos):
-        avisos.append("nenhum texto no primeiro quadro; quem está sem som não entende o começo")
-    if len(cenas) == 1 or cenas[0]["quadros"] > 3 * FPS:
-        avisos.append("a imagem não muda nos 3 primeiros segundos")
-    if not 5 <= total / FPS <= 60:
-        avisos.append(f"duração de {total / FPS:.1f} s; o alvo é de 5 a 60 s")
-    return {"cenas": cenas, "textos": textos, "total": total, "avisos": avisos}
+    return {"cenas": cenas, "textos": textos, "total": total}
+
+
+def fatos(plano):
+    """O que a pessoa vai ver, em números, para o agente julgar."""
+    return {"duracao": round(plano["total"] / FPS, 2), "cenas": [{"entra": round(c["inicio"] / FPS, 2), "video": c["arq"].name, "tamanho_original": c["tamanho"], "tem_audio": c["audio"]} for c in plano["cenas"]],
+            "textos": [{"linhas": t["linhas"], "entra": round(t["inicio"] / FPS, 2), "segundos": round(t["quadros"] / FPS, 2),
+                        "letras_por_segundo": round(largura(t["texto"]) / (t["quadros"] / FPS), 1)} for t in plano["textos"]]}
 
 
 # ---------- montagem ----------
@@ -230,20 +221,15 @@ RUN = '''<?svml using="@hypit/markup/run@1"?>
 
 def digital(pasta, versao, plano):
     """Muda quando o roteiro, um arquivo usado ou o desenho muda."""
-    arqs = [c["arq"] for c in plano["cenas"]] + [(pasta / versao[k]).resolve() for k in ("topo", "som") if versao.get(k)]
+    arqs = [c["arq"] for c in plano["cenas"]] + [(pasta / versao[k]).resolve() for k in ("topo", "som", "svml", "svs") if versao.get(k)]
     marca = [MOTOR, versao, [(str(a), a.stat().st_size, a.stat().st_mtime_ns) for a in arqs if a.exists()]]
     return hashlib.sha256(json.dumps(marca, sort_keys=True).encode()).hexdigest()[:16]
 
 
-def renderizar(pasta, nome, versao, anterior):
-    plano = planejar(pasta, versao)
-    marca, final = digital(pasta, versao, plano), pasta / f"{nome}.mp4"
-    if anterior.get("marca") == marca and final.exists():
-        return {**anterior, "refeito": False}
-    trab = pasta / ".trabalho" / nome
+def escrever(pasta, nome, versao, plano):
+    """Grava o documento que o hypit desenha: o nosso padrão, ou o que o agente escreveu."""
+    trab, topo = pasta / ".trabalho" / nome, None
     trab.mkdir(parents=True, exist_ok=True)
-    cortar(plano, pasta, versao, trab / "corpo.mp4")
-    topo = None
     if versao.get("topo"):
         origem = (pasta / versao["topo"]).resolve()
         if not origem.exists():
@@ -252,9 +238,22 @@ def renderizar(pasta, nome, versao, anterior):
         copia.write_bytes(origem.read_bytes())
         topo = (copia.name, sonda(copia))
     svml, svs = documento(plano, topo)
-    (trab / "video.svml").write_text(svml)
-    (trab / "look.svs").write_text(svs)
+    for campo, arquivo, padrao in (("svml", "video.svml", svml), ("svs", "look.svs", svs)):
+        proprio = versao.get(campo) and pasta / versao[campo]
+        if proprio and not proprio.exists():
+            raise Erro(f"{campo} {versao[campo]} não existe")
+        (trab / arquivo).write_text(proprio.read_text() if proprio else padrao)
     (trab / "video.svrun").write_text(RUN)
+    return trab
+
+
+def renderizar(pasta, nome, versao, anterior):
+    plano = planejar(pasta, versao)
+    marca, final = digital(pasta, versao, plano), pasta / f"{nome}.mp4"
+    if anterior.get("marca") == marca and final.exists():
+        return {**anterior, "refeito": False}
+    trab = escrever(pasta, nome, versao, plano)
+    cortar(plano, pasta, versao, trab / "corpo.mp4")
     run = trab / "video.svrun"
     plan = hypit("plan", run, *PERFIL)
     pedidos = [re.search(rf"^\s*{r}\s+(\d+)", plan, re.M) for r in ("Requests", "Local requests")]
@@ -274,7 +273,52 @@ def renderizar(pasta, nome, versao, anterior):
     hypit("media", "tile", novo, "--start", 0, "--end", feito["dur"], "--every", max(0.5, round(feito["dur"] / 12, 2)), "--columns", 6, "--to", folha)
     novo.replace(final)
     return {"marca": marca, "arquivo": str(final.relative_to(RAIZ)), "quadros": str(folha.relative_to(RAIZ)),
-            "duracao": round(feito["dur"], 2), "avisos": plano["avisos"], "refeito": True}
+            **fatos(plano), "refeito": True}
+
+
+def olhar(videos, por_pagina=6, quadros=6):
+    """Uma linha por vídeo, várias linhas por imagem: dá para conhecer uma pasta inteira de uma vez."""
+    saida, tiras, destino = [], [], DADOS / "ver"
+    destino.mkdir(parents=True, exist_ok=True)
+
+    def tira(item):
+        n, nome = item
+        try:
+            info, arq = sonda(nome), destino / f"tira-{n}.png"
+            r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(nome), "-vf",
+                                f"fps={quadros / max(info['dur'], 0.1):.5f},scale=230:408:force_original_aspect_ratio=decrease,pad=230:408:(ow-iw)/2:(oh-ih)/2,"
+                                f"tpad=stop_mode=clone:stop=-1,trim=end_frame={quadros},tile={quadros}x1,drawtext=text='{n}':x=8:y=8:fontsize=40:fontcolor=yellow:box=1:boxcolor=black",
+                                "-frames:v", "1", str(arq)], capture_output=True, text=True, timeout=60)
+            if r.returncode:
+                raise Erro(r.stderr.strip()[-200:])
+            return {"n": n, "video": str(nome), "duracao": round(info["dur"], 2), "tamanho": f"{info['l']}x{info['a']}", "tem_audio": info["audio"]}, arq
+        except (Erro, subprocess.SubprocessError) as e:
+            return {"n": n, "video": str(nome), "erro": str(e)}, None
+
+    with ThreadPoolExecutor(4) as ex:
+        for fato, arq in ex.map(tira, enumerate(videos, 1)):
+            saida.append(fato)
+            tiras += [arq] if arq else []
+    imagens = []
+    for p in range(0, len(tiras), por_pagina):
+        parte, imagem = tiras[p:p + por_pagina], destino / f"{hashlib.sha256(str(videos).encode()).hexdigest()[:8]}-{p // por_pagina + 1}.jpg"
+        entradas = [x for t in parte for x in ("-i", str(t))]
+        junta = ["-filter_complex", f"vstack=inputs={len(parte)}"] if len(parte) > 1 else []
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *entradas, *junta, "-frames:v", "1", "-q:v", "3", str(imagem)], check=True, timeout=60)
+        imagens.append(str(imagem))
+    for t in tiras:
+        t.unlink()
+    return {"ver": imagens, "videos": saida}
+
+
+def ampliar(video, de, ate, cada):
+    """Os quadros de um trecho, com o tempo marcado em cada um."""
+    info, imagem = sonda(video), DADOS / "ver" / f"{video.parent.name}-{video.stem}-{de}-{ate}.jpg"
+    ate = min(ate or info["dur"], info["dur"])
+    imagem.parent.mkdir(parents=True, exist_ok=True)
+    imagem.unlink(missing_ok=True)
+    hypit("media", "tile", video, "--start", de, "--end", ate, "--every", cada or max(0.1, round((ate - de) / 18, 2)), "--columns", 6, "--to", imagem)
+    return {"ver": [str(imagem)], "duracao": round(info["dur"], 2)}
 
 
 def criar(nome, so_plano=False):
@@ -282,8 +326,6 @@ def criar(nome, so_plano=False):
     if not (pasta / "roteiro.json").exists():
         raise Erro(f"falta {pasta.relative_to(RAIZ)}/roteiro.json")
     roteiro = json.loads((pasta / "roteiro.json").read_text())
-    if not (HOOKS / f"{roteiro.get('hook')}.md").exists():
-        raise Erro(f"hook {roteiro.get('hook')!r} não existe em hooks/")
     feitos = ler(pasta / "saida.json", {})
 
     def uma(item):
@@ -291,7 +333,7 @@ def criar(nome, so_plano=False):
         try:
             if so_plano:
                 p = planejar(pasta, versao)
-                return letra, {"duracao": round(p["total"] / FPS, 2), "avisos": p["avisos"], "textos": [t["linhas"] for t in p["textos"]]}
+                return letra, {**fatos(p), "documento": str((escrever(pasta, letra, versao, p) / "video.svml").relative_to(RAIZ))}
             return letra, renderizar(pasta, letra, versao, feitos.get(letra, {}))
         except (RuntimeError, subprocess.SubprocessError, KeyError) as e:
             return letra, {"erro": str(e) or repr(e)}

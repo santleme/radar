@@ -3,34 +3,17 @@
   "autor": "cazetv",
   "titulo": "Feliz Natal 🎄😀🙂🤨 👍 #CoberturaCazéTV #Cztv27 #Cztv04 #Original #Barcel...",
   "duracao": 8.733,
-  "views": 683800,
-  "nota": {
-    "n": 5,
-    "id": "tiktok:7722953617501605140",
-    "url": "https://www.tiktok.com/@cazetv/video/7722953617501605140",
-    "autor": "cazetv",
-    "titulo": "Feliz Natal 🎄😀🙂🤨 👍 #CoberturaCazéTV #Cztv27 #Cztv04 #Original #Barcel...",
-    "views": 681000,
-    "lift": 16.1,
-    "confianca": "alta",
-    "base": "mesma idade",
-    "amostra": 17,
-    "ritmo": null,
-    "idade_dias": 0.4,
-    "duracao": 8.0,
-    "views_por_seguidor": null,
-    "shares_por_mil": 186.6,
-    "saves_por_mil": 26.3,
-    "som": null,
-    "nichos": "futebol-noticia"
-  },
+  "views": 854400,
   "mudancas_visuais": [
     6.5,
     6.917,
-    7.25,
     7.833
   ],
-  "fala_3s": "Feliz Navidad y que tengan un gran año lleno",
-  "fala": "Feliz Navidad y que tengan un gran año lleno de felicidad.",
+  "falas": [
+    [
+      0.02,
+      "Feliz Navidad y que tengan un gran año lleno de felicidad."
+    ]
+  ],
   "avisos": []
 }

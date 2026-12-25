@@ -3,7 +3,8 @@ import json, os, subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 from .base import RAIZ, REFS, gravar, hypit
-from .coleta import YTDLP, ytdlp
+from . import memoria
+from .coleta import YTDLP, detalhe
 
 
 def transcrever(mp4, destino, idioma):
@@ -32,9 +33,10 @@ def agrupar(tempos, folga=0.4):
     return saida
 
 
-def desmontar(url, nota, idioma):
-    meta = ytdlp("--no-playlist", "--skip-download", "-j", url)[0]
-    pasta = REFS / f"{meta['extractor_key'].lower()}_{meta['id']}"
+def desmontar(url, idioma):
+    v = detalhe(url)
+    memoria.salvar(memoria.banco(), [v])
+    pasta = REFS / v["id"].replace(":", "_", 1)
     pasta.mkdir(parents=True, exist_ok=True)
     mp4, fala, avisos = pasta / "source.mp4", pasta / "transcript.json", []
     if not mp4.exists():
@@ -50,23 +52,16 @@ def desmontar(url, nota, idioma):
             transcrever(mp4, fala, idioma)
         except Exception as e:  # sem fala ainda dá para analisar a imagem
             avisos.append(f"transcrição falhou: {e}")
-    extra = ["--transcript", fala] if fala.exists() else []
-
-    def grade(nome, ate, passo):
-        (pasta / nome).unlink(missing_ok=True)
-        hypit("media", "tile", mp4, "--start", 0, "--end", ate, "--every", passo, "--columns", 6, *extra, "--to", pasta / nome)
-
-    with ThreadPoolExecutor(3) as ex:
-        grades = [ex.submit(grade, "hook.jpg", min(3, dur), 0.5), ex.submit(grade, "video.jpg", dur, max(1, round(dur / 16, 1)))]
-        cortes = json.loads(ex.submit(hypit, "media", "boundaries", mp4, "--json").result())["candidates"]
-        for g in grades:
-            g.result()
     partes = json.loads(fala.read_text())["passages"] if fala.exists() else []
-    ficha = {"url": url, "autor": meta.get("uploader"), "titulo": meta.get("title"), "duracao": dur,
-             "views": meta.get("view_count"), "nota": nota, "mudancas_visuais": agrupar([c["at"] for c in cortes]),
-             "fala_3s": " ".join(w["text"] for p in partes for w in p["words"] if w["start_seconds"] < 3),
-             "fala": " ".join(p["text"] for p in partes), "avisos": avisos}
+    extra = ["--transcript", fala] if partes else []
+
+    (pasta / "video.jpg").unlink(missing_ok=True)
+    with ThreadPoolExecutor(2) as ex:
+        grade = ex.submit(hypit, "media", "tile", mp4, "--start", 0, "--end", dur, "--every", max(1, round(dur / 16, 1)), "--columns", 6, *extra, "--to", pasta / "video.jpg")
+        cortes = json.loads(hypit("media", "boundaries", mp4, "--json"))["candidates"]
+        grade.result()
+    ficha = {"url": v["url"], "autor": v["autor"], "titulo": v["titulo"], "duracao": dur, "views": v["views"], "mudancas_visuais": agrupar([c["at"] for c in cortes]),
+             "falas": [[p["start_seconds"], p["text"]] for p in partes], "avisos": avisos}
     gravar(pasta / "ficha.json", ficha)
     rel = pasta.relative_to(RAIZ)
-    return {"pasta": str(rel), "ver": [f"{rel}/hook.jpg", f"{rel}/video.jpg"],
-            "analise_existe": (pasta / "ANALISE.md").exists(), **ficha}
+    return {"id": v["id"], "ver": f"{rel}/video.jpg", "mp4": f"{rel}/source.mp4", **ficha, "comentarios": v["comentario"], "replay": v["replay"]}

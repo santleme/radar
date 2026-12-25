@@ -1,6 +1,9 @@
 # Radar
-Ferramenta para agentes de IA que acha vídeos curtos virais de qualquer tema, extrai os hooks e monta versões com os
-seus próprios vídeos. Roda na sua máquina, sem chave, login ou serviço pago.
+Olhos, memória, mãos e placar para um agente de IA que pesquisa e produz vídeo curto. Roda na sua máquina, sem chave,
+login ou serviço pago.
+
+O código mede e guarda. Quem decide o que é bom é o modelo, então trocar de modelo melhora o produto sem mudar o código.
+Cada modelo faz previsões que o mundo confere, e `./radar memoria` mostra quanto cada um acerta.
 
 ## Instalar
 Precisa de `git`, `uv`, `node` e `ffmpeg`. O resto se instala na primeira execução.
@@ -21,6 +24,8 @@ git clone https://github.com/santleme/radar && cd radar && ./radar instalar
 - "O que está viral em receita fácil esta semana?"
 - "Me mostra os mais vistos de academia"
 - "Desmonta o 1 e o 3"
+- "Isso que você achou separa mesmo quem estoura?"
+- "Aposta quais destes vão crescer até domingo"
 - "Cria duas versões com os meus vídeos usando esse hook"
 - "Postei a versão a, link tal. Como foi?"
 

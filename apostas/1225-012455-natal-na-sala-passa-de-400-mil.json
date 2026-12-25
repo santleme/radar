@@ -1,0 +1,11 @@
+{
+  "afirma": "natal na sala passa de 400 mil",
+  "sql": "select views>400000 from videos where id='tiktok:7723002020977822984'",
+  "chance": 0.45,
+  "feita": 1798172695.9894428,
+  "vence": 1798431895.989443,
+  "reler": [
+    "tiktok:7723002020977822984"
+  ],
+  "modelo": "claude-opus-5-6"
+}

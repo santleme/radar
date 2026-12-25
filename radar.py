@@ -1,147 +1,77 @@
-"""Do vídeo viral ao nosso vídeo pronto. Tudo local e grátis; a interpretação é do agente (skills/radar)."""
-import argparse, json, shutil, statistics, subprocess, sys, urllib.error
+"""Olhos, memória e mãos para um agente que pesquisa e produz vídeo curto. Tudo local e grátis."""
+import argparse, json, re, sqlite3, subprocess, sys, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from nucleo import agora, coleta, desmonte, estudio, nota, placar, saude
-from nucleo.base import DADOS, HOOKS, RAIZ, config, gravar, hypit, ler
-
-CAMPOS = ("n", "id", "url", "autor", "titulo", "views", "lift", "confianca", "base", "amostra", "ritmo", "idade_dias",
-          "duracao", "views_por_seguidor", "shares_por_mil", "saves_por_mil", "som", "nichos")
+from nucleo import coleta, desmonte, estudio, folha, memoria, mundo, saude
+from nucleo.base import RAIZ
 
 
-def videos(nicho=None, dias=None):
-    """Concorrência medida, sem os nossos próprios posts."""
-    return [v for v in nota.carregar(coleta.banco(), nicho)
-            if v["nichos"] != placar.NOSSO and (dias is None or v["idade"] <= dias)]
+def texto(valor):
+    """Consulta ou JSON: o próprio texto, um arquivo com @caminho, ou - para a entrada padrão."""
+    return sys.stdin.read() if valor == "-" else Path(valor[1:]).read_text() if valor.startswith("@") else valor
+
+
+NUMEROS = {"views", "vezes", "posicao", "likes", "ganho_dia", "grupo"}
+
+
+def cmd_memoria(a):
+    return {"modelos": mundo.modelos(), **memoria.resumo()}
+
+
+def cmd_sql(a):
+    linhas = memoria.consultar(texto(a.consulta))
+    memoria.marcar_vistos({v for l in linhas[:a.max] if l.keys() & NUMEROS for v in l.values() if isinstance(v, str) and re.fullmatch(r"(youtube|tiktok|instagram):\S+", v)})
+    return linhas if len(linhas) <= a.max else {"linhas": linhas[:a.max], "cortadas": len(linhas) - a.max}
 
 
 def cmd_momento(a):
-    return agora.momento(a.pais)[:a.n]
+    return coleta.momento(a.pais)
 
 
-def cmd_explorar(a):
-    redes = [a.rede] if a.rede else list(agora.REDES)
-    r = agora.explorar(a.termos, a.dias, a.n, a.min_views, a.pais, redes, a.ordem)
-    gravar(DADOS / "ultimo_top.json", [v for rede in redes for v in r[rede]["videos"]] + r["classicos_tiktok"])
-    return r, not any(r[rede]["lidos"] for rede in redes)
+def cmd_buscar(a):
+    r = coleta.buscar(a.alvos, a.segundos, [a.rede] if a.rede else ("youtube", "tiktok"), a.pais)
+    lidos, db = r.pop("lidos"), memoria.banco()
+    r["pedidos_nao_lidos"] = [alvo for alvo in a.alvos if alvo not in lidos and coleta.entender(db, alvo)[0] != "termo"]
+    if r["leitura_de_reserva"]:
+        r["consertar"] = "a leitura rápida quebrou nessas redes; rode saude e siga skills/radar/CONSERTO.md"
+    return r, not r["videos_lidos"] and bool(r["erros"])
 
 
-def cmd_scan(a):
-    r = coleta.coletar(a.nicho, a.limite, a.canais)
-    return r, bool(r["erros"]) and not r["videos_por_nicho"]
+def cmd_folha(a):
+    return folha.abrir(a.pergunta, texto(a.consulta))
 
 
-def cmd_seguir(a):
-    """Só entra em nichos.json o perfil que respondeu com views."""
-    cfg, saida = config(), []
-    lista = cfg.setdefault(a.nicho, {"buscas": [], "perfis": []}).setdefault("perfis", [])
-
-    def um(link):
-        try:
-            alvo = coleta.endereco(link)
-            vs = [v for v in coleta.perfil(alvo, 20) if v["views"] is not None]
-            if not vs:
-                raise RuntimeError("nenhum vídeo com views")
-            mediana = int(statistics.median(v["views"] for v in vs))
-            if mediana < a.min_mediana:
-                raise RuntimeError(f"mediana de {mediana} views, abaixo de {a.min_mediana}; não ensina o nicho")
-            return {"perfil": alvo, "videos": len(vs), "mediana_views": mediana}, vs
-        except (RuntimeError, subprocess.TimeoutExpired) as e:
-            return {"perfil": link, "erro": str(e)[-200:]}, []
-
-    with ThreadPoolExecutor(4) as ex:
-        for r, vs in ex.map(um, a.links):
-            if vs:
-                coleta.salvar(coleta.banco(), a.nicho, vs)
-                r["novo"] = r["perfil"].lower() not in [p.lower() for p in lista]
-                if r["novo"]:
-                    lista.append(r["perfil"])
-            saida.append(r)
-    if any(r.get("novo") for r in saida):
-        gravar(RAIZ / "nichos.json", cfg)
-    return saida, all("erro" in r for r in saida)
-
-
-def cmd_top(a):
-    vs = [v for v in videos(a.nicho, a.dias) if v["lift"] and v["views"] >= a.min_views and (v["ritmo"] or not a.subindo)]
-    ordem = {"alta": 0, "media": 0, "baixa": 1}  # amostra pequena nunca passa na frente
-    chave = (lambda v: -(v["ritmo"] or 0)) if a.subindo else (lambda v: (ordem[v["confianca"]], -v["lift"]))
-    por_autor, saida = {}, []
-    for v in sorted(vs, key=chave):  # no máximo 2 por autor, para mostrar formatos e não um canal só
-        if por_autor.get(v["autor"], 0) < 2 and len(saida) < a.n:
-            por_autor[v["autor"]] = por_autor.get(v["autor"], 0) + 1
-            v = {**v, "n": len(saida) + 1, "idade_dias": round(v["idade"], 1)}
-            saida.append({c: v[c] for c in CAMPOS})
-    gravar(DADOS / "ultimo_top.json", saida)
-    return saida
-
-
-def cmd_nichos(a):
-    linhas = []
-    for nicho in config():
-        vs = videos(nicho, a.dias)
-        if not vs:
-            continue
-        fora = [v for v in vs if v["lift"] and v["lift"] >= 2 and v["confianca"] != "baixa"]
-        linhas.append({"nicho": nicho, "videos": len(vs), "autores": len({v["autor"] for v in vs}),
-                       "mediana_views": int(statistics.median(v["views"] for v in vs)),
-                       "mediana_top10": int(statistics.median(sorted((v["views"] for v in vs), reverse=True)[:10])),
-                       "fora_da_curva": len(fora), "autores_fora_da_curva": len({v["autor"] for v in fora})})
-    return sorted(linhas, key=lambda l: -l["mediana_top10"])
-
-
-def cmd_padroes(a):
-    return nota.padroes(videos(a.nicho, a.dias))
-
-
-def cmd_sons(a):
-    return nota.sons(videos(a.nicho, a.dias))[:a.n]
-
-
-def resolver(alvo):
-    if alvo.isdigit() and len(alvo) < 4:
-        for v in ler(DADOS / "ultimo_top.json", []):
-            if v["n"] == int(alvo):
-                return v["url"], v
-        sys.exit(f"não há item {alvo} no último top")
-    if alvo.startswith("http"):
-        return alvo, None
-    linha = coleta.banco().execute("select url from video where id=?", (alvo,)).fetchone()
-    return (linha[0], None) if linha else sys.exit(f"não conheço {alvo!r}; passe o número do top, o id ou o link")
+def cmd_anotar(a):
+    return folha.anotar(a.folha, json.loads(texto(a.notas)) if a.notas else None, a.conclusao, a.modelo)
 
 
 def cmd_dissect(a):
     def um(alvo):
-        url, do_top = alvo
         try:
-            return desmonte.desmontar(url, do_top, a.idioma)
+            if not alvo.startswith("http"):
+                linha = memoria.banco().execute("select url from video where id=?", (alvo,)).fetchone()
+                if not linha:
+                    raise RuntimeError("não está na memória; passe o id (rede:codigo) ou o link")
+                alvo = linha[0]
+            return desmonte.desmontar(alvo, a.idioma)
         except (RuntimeError, subprocess.SubprocessError, IndexError) as e:
-            return {"url": url, "erro": str(e)}
+            return {"alvo": alvo, "erro": str(e)}
 
-    alvos = [resolver(x) for x in a.alvos]
     with ThreadPoolExecutor(2) as ex:  # dois por vez: transcrição e quadros já usam vários núcleos
-        saida = list(ex.map(um, alvos))
+        saida = list(ex.map(um, a.alvos))
+    memoria.marcar_vistos({s["id"] for s in saida if "id" in s})
     return saida, all("erro" in s for s in saida)
 
 
 def cmd_ver(a):
-    pasta = DADOS / "ver"
-    pasta.mkdir(parents=True, exist_ok=True)
-
-    def um(nome):
-        try:
-            video = Path(nome).resolve()
-            info, imagem = estudio.sonda(video), pasta / f"{video.parent.name}-{video.stem}.jpg"
-            imagem.unlink(missing_ok=True)
-            hypit("media", "tile", video, "--start", 0, "--end", info["dur"], "--every", max(0.5, round(info["dur"] / 12, 2)), "--columns", 6, "--to", imagem)
-            return {"video": nome, "duracao": round(info["dur"], 2), "tamanho": f"{info['l']}x{info['a']}", "tem_audio": info["audio"], "ver": str(imagem)}
-        except RuntimeError as e:
-            return {"video": nome, "erro": str(e)[-200:]}
-
-    with ThreadPoolExecutor(4) as ex:
-        saida = list(ex.map(um, a.videos))
-    return saida, all("erro" in s for s in saida)
+    arquivos = [Path(v).resolve() for v in a.videos]
+    if a.de is None and a.ate is None and a.cada is None:
+        r = estudio.olhar(arquivos)
+        return r, not r["ver"]
+    if len(arquivos) > 1:
+        raise RuntimeError("para ampliar um trecho, passe um vídeo só")
+    return estudio.ampliar(arquivos[0], a.de or 0, a.ate, a.cada)
 
 
 def cmd_instalar(a):
@@ -168,29 +98,28 @@ def cmd_criar(a):
 
 
 def cmd_postei(a):
-    return placar.registrar(a.alvo, a.url, a.views)
+    return mundo.registrar(a.alvo, a.url, a.views)
 
 
-def cmd_placar(a):
-    return placar.medir()
+def cmd_apostar(a):
+    return mundo.apostar(a.afirma, texto(a.consulta), a.chance, a.horas, a.reler, a.modelo)
+
+
+def cmd_medir(a):
+    return mundo.medir()
 
 
 def cmd_saude(a):
     r = saude.atualizar() if a.atualizar else {"fontes": saude.exame()}
-    return r, any(f["estado"] != "ok" for f in r["fontes"])
-
-
-def cmd_check(a):
-    r = {"ffmpeg": bool(shutil.which("ffmpeg")), "node": bool(shutil.which("node")),
-         "hypit": (RAIZ / "node_modules/.bin/hypit").exists()}
-    return {"raiz": str(RAIZ), **r, "chave_scrapecreators (opcional)": coleta.tem_chave(), "nichos": list(config()),
-            "hooks": sorted(h.stem for h in HOOKS.glob("*.md"))}, not all(r.values())
+    falhou = any(f["estado"] != "ok" for f in r["fontes"])
+    return {**r, **({"como_consertar": "skills/radar/CONSERTO.md"} if falhou else {})}, falhou
 
 
 def compacto(o, nivel=0):
     """JSON válido com um item por linha: legível e com bem menos tokens que o recuado."""
     curto = json.dumps(o, ensure_ascii=False)
-    if not isinstance(o, (dict, list)) or not o or len(curto) < 160 or nivel == 3 or (nivel and isinstance(o, dict) and not any(isinstance(v, (dict, list)) for v in o.values())):
+    curva = isinstance(o, list) and all(isinstance(x, list) and not any(isinstance(y, str) for y in x) for x in o)
+    if curva or not isinstance(o, (dict, list)) or not o or len(curto) < 160 or nivel == 3 or (nivel and isinstance(o, dict) and not any(isinstance(v, (dict, list)) for v in o.values())):
         return curto
     partes = [f"{json.dumps(k, ensure_ascii=False)}: {compacto(v, nivel + 1)}" for k, v in o.items()] if isinstance(o, dict) else [compacto(v, nivel + 1) for v in o]
     a, b = "{}" if isinstance(o, dict) else "[]"
@@ -200,51 +129,42 @@ def compacto(o, nivel=0):
 def main():
     p = argparse.ArgumentParser(prog="radar", description=__doc__)
     s = p.add_subparsers(dest="cmd", required=True)
+    comando = lambda nome, ajuda: s.add_parser(nome, help=ajuda, description=ajuda)
 
-    def comando(nome, ajuda, nicho=False, dias=None):
-        c = s.add_parser(nome, help=ajuda)
-        if nicho:
-            c.add_argument("--nicho", choices=list(config()))
-        if dias:
-            c.add_argument("--dias", type=int, default=dias)
-        return c
-
-    c = comando("momento", "buscas em alta agora no Google, com manchetes"); c.add_argument("-n", type=int, default=20)
+    comando("memoria", "comece aqui: o que já se sabe, de quando é, tabelas e exemplos de consulta")
+    c = comando("sql", "pergunta qualquer coisa à memória, só leitura"); c.add_argument("consulta", help="SQL do SQLite; também aceita @arquivo ou -")
+    c.add_argument("--max", type=int, default=60, help="linhas devolvidas")
+    c = comando("momento", "o que o país está buscando no Google agora"); c.add_argument("--pais", default="BR")
+    c = comando("buscar", "lê temas, canais ou vídeos nas redes e guarda na memória; um vídeo volta com data exata, duração, likes, comentários mais votados e curva de replay"); c.add_argument("alvos", nargs="+", help="termo, rede:canal, id de vídeo da memória, ou link")
+    c.add_argument("--segundos", type=int, default=45, help="depois disso não começa leituras novas"); c.add_argument("--rede", choices=["youtube", "tiktok"])
     c.add_argument("--pais", default="BR")
-    c = comando("explorar", "virais recentes de qualquer tema no TikTok e no YouTube, sem cadastro", dias=7); c.add_argument("termos", nargs="+")
-    c.add_argument("--rede", choices=list(agora.REDES))
-    c.add_argument("--ordem", choices=["estouro", "views"], default="estouro", help="acima do normal do canal, ou mais vistos")
-    c.add_argument("-n", type=int, default=10); c.add_argument("--min-views", type=int, default=10000)
-    c.add_argument("--pais", default="BR")
-    c = comando("scan", "coleta métricas dos nichos", nicho=True)
-    c.add_argument("--limite", type=int, default=20, help="vídeos por busca ou perfil")
-    c.add_argument("--canais", type=int, default=3, help="canais novos, vindos da busca, a medir por nicho e rede")
-    c = comando("seguir", "testa perfis e os adiciona a um nicho")
-    c.add_argument("nicho"); c.add_argument("links", nargs="+", help="link de perfil ou vídeo, ou tiktok:nome")
-    c.add_argument("--min-mediana", type=int, default=5000, help="recusa perfis com menos views que isso")
-    c = comando("top", "vídeos mais acima do normal do próprio canal", nicho=True, dias=30)
-    c.add_argument("-n", type=int, default=10); c.add_argument("--min-views", type=int, default=10000)
-    c.add_argument("--subindo", action="store_true", help="ordena por aceleração desde a medição anterior")
-    comando("nichos", "compara os nichos", dias=30)
-    comando("padroes", "traços que vencem dentro de vários canais", nicho=True, dias=365)
-    c = comando("sons", "sons com nome mais usados (TikTok)", nicho=True, dias=60); c.add_argument("-n", type=int, default=10)
-    c = comando("dissect", "baixa, transcreve e monta os quadros"); c.add_argument("alvos", nargs="+")
+    c = comando("folha", "imagem com muitas aberturas; com a coluna grupo, vira teste cego de previsão"); c.add_argument("pergunta")
+    c.add_argument("consulta", help="SQL que devolve id e, para comparar, grupo; ou -")
+    c = comando("anotar", "grava o que você viu na folha, com os campos que quiser, e revela os grupos"); c.add_argument("folha")
+    c.add_argument("notas", nargs="?", help='{"1": {"campo": valor}, ...}, ou -'); c.add_argument("--conclusao")
+    c.add_argument("--modelo", help="quem está anotando, para comparar a pontaria entre modelos")
+    c = comando("dissect", "um vídeo a fundo: quadros, falas com tempo, comentários mais votados e a curva de replay (os dois últimos só no YouTube)"); c.add_argument("alvos", nargs="+", help="id da memória ou link")
     c.add_argument("--idioma", help="ex.: pt; padrão: detectar")
-    c = comando("ver", "folha de quadros de vídeos nossos"); c.add_argument("videos", nargs="+")
-    comando("instalar", "atalhos do comando e da skill para usar em qualquer pasta")
+    c = comando("ver", "vários arquivos de vídeo em poucas imagens; com --de, --ate ou --cada, amplia um trecho de um só"); c.add_argument("videos", nargs="+")
+    for opcao in ("--de", "--ate", "--cada"):
+        c.add_argument(opcao, type=float, help="segundos")
     c = comando("criar", "renderiza producoes/<nome>/roteiro.json"); c.add_argument("producao")
-    c.add_argument("--plano", action="store_true", help="só confere o roteiro, sem renderizar")
+    c.add_argument("--plano", action="store_true", help="confere os tempos e escreve o documento, sem renderizar")
     c = comando("postei", "registra o link de um post nosso"); c.add_argument("alvo", help="producao/versao"); c.add_argument("url")
     c.add_argument("--views", type=int, help="para redes que escondem as views, como o Instagram")
-    comando("placar", "mede nossos posts e compara os hooks")
+    c = comando("apostar", "registra uma previsão que o mundo vai conferir; sobre um post futuro, o prazo conta a partir do postei"); c.add_argument("afirma")
+    c.add_argument("consulta", help="SQL com uma linha e uma coluna, verdadeira se aconteceu; ou -")
+    c.add_argument("--chance", type=float, required=True, help="0 a 1"); c.add_argument("--horas", type=float, required=True, help="prazo")
+    c.add_argument("--reler", nargs="+", required=True, help="o que medir de novo no prazo: id de vídeo, rede:canal, ou producao/versao que ainda vai ser postada"); c.add_argument("--modelo")
+    comando("medir", "relê os nossos posts e as apostas vencidas, e dá os resultados")
     c = comando("saude", "testa cada fonte ao vivo e diz onde consertar")
     c.add_argument("--atualizar", action="store_true", help="atualiza o yt-dlp e desfaz se piorar")
-    comando("check", "confere o ambiente")
+    comando("instalar", "atalhos do comando e da skill para usar em qualquer pasta")
     a = p.parse_args()
     try:
         r = globals()[f"cmd_{a.cmd}"](a)
-    except (RuntimeError, KeyError, json.JSONDecodeError, urllib.error.URLError) as e:
-        sys.exit(f"erro: {e}")
+    except (RuntimeError, KeyError, json.JSONDecodeError, urllib.error.URLError, sqlite3.Error) as e:
+        sys.exit(f"erro: {type(e).__name__}: {e}")
     dado, falhou = r if isinstance(r, tuple) else (r, False)
     print(compacto(dado))
     sys.exit(1 if falhou else 0)

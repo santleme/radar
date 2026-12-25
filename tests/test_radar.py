@@ -1,48 +1,168 @@
-import json, sys, tempfile, time, unittest
+import json, sqlite3, sys, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from nucleo import agora, base, coleta, desmonte, estudio, leitores, placar
-from nucleo.nota import padroes, pontuar, ritmo
+from nucleo import base, coleta, desmonte, estudio, folha, leitores, memoria, mundo
 
 
-def v(id, views, idade, **k):
-    return {"id": id, "views": views, "idade": idade, "seguidores": None, "shares": None, "saves": None, **k}
+def v(id, views, canal="ana", dias=1, titulo="oi"):
+    return coleta.video("youtube", id, canal, f"http://{id}", titulo, time.time() - dias * 86400, views=views)
 
 
-class Nota(unittest.TestCase):
-    def test_compara_com_mesma_idade(self):
-        novos = [v(f"n{i}", 100, 1) for i in range(5)]
-        velhos = [v(f"v{i}", 10000, 60) for i in range(10)]
-        alvo = v("x", 500, 1)
-        pontuar(alvo, novos + velhos + [alvo])
-        self.assertEqual((alvo["lift"], alvo["base"]), (5.0, "mesma idade"))
+class ComMemoria(unittest.TestCase):
+    """Cada teste ganha uma memória vazia em pasta própria."""
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        p = Path(d.name)
+        trocas = {memoria: {"PRODUCOES": p, "DADOS": p, "BANCO": p / "radar.db", "EXPERIMENTOS": p / "exp", "APOSTAS": p / "ap", "POSTS": p / "posts.json", "REFS": p / "refs"},
+                  folha: {"PENDENTES": p / "pend", "EXPERIMENTOS": p / "exp"},
+                  mundo: {"APOSTAS": p / "ap", "POSTS": p / "posts.json", "PRODUCOES": p}}
+        for modulo, nomes in trocas.items():
+            for nome, valor in nomes.items():
+                troca = patch.object(modulo, nome, valor)
+                troca.start()
+                self.addCleanup(troca.stop)
+        self.pasta = p
 
-    def test_nao_entra_na_propria_mediana(self):
-        alvo = v("x", 900, 10)
-        pontuar(alvo, [alvo] + [v(f"o{i}", 100, 10) for i in range(3)])
-        self.assertEqual((alvo["lift"], alvo["confianca"]), (9.0, "baixa"))
-
-    def test_sem_amostra_nao_inventa_nota(self):
-        alvo = v("x", 900, 10)
-        pontuar(alvo, [alvo, v("o", 1, 10)])
-        self.assertIsNone(alvo["lift"])
-
-    def test_ritmo_mostra_aceleracao(self):
-        dia = 86400
-        atual = {"em": 10 * dia, "views": 3000, "idade": 10}
-        self.assertEqual(ritmo([(9 * dia, 2000), (10 * dia, 3000)], atual), 3.33)
-        self.assertIsNone(ritmo([(10 * dia, 3000)], atual))
-
-    def test_mesma_pessoa_em_duas_redes_vale_um_voto(self):
-        def canal(rede, autor):
-            return [{"plataforma": rede, "autor": autor, "titulo": t, "lift": l, "idade": 9, "duracao": 90, "views": 1}
-                    for t, l in (("pov a", 4), ("pov b", 4), ("c", 1), ("d", 1))]
-        vs = canal("tiktok", "ana") + canal("youtube", "Ana") + canal("youtube", "bia") + canal("youtube", "caio")
-        self.assertEqual(next(p for p in padroes(vs) if "POV" in p["padrao"])["criadores_a_favor"], "3/3")
+    def guardar(self, *videos, termo=None):
+        memoria.salvar(memoria.banco(), videos, termo)
 
 
-class Agora(unittest.TestCase):
+class Memoria(ComMemoria):
+    def test_compara_com_os_outros_do_canal(self):
+        self.guardar(v("a", 900), v("b", 100), v("c", 100), v("d", 300), v("e", 5, canal="bia"))
+        r = {l["id"]: l for l in memoria.consultar("select * from videos")}
+        self.assertEqual((r["youtube:a"]["vezes"], r["youtube:a"]["canal_n"], r["youtube:a"]["posicao"]), (9.0, 3, 1.0))
+        self.assertIsNone(r["youtube:e"]["vezes"])
+
+    def test_ganho_por_dia_entre_medicoes(self):
+        with patch.object(memoria.time, "time", return_value=time.time() - 2 * 86400):
+            self.guardar(v("a", 1000))
+        self.guardar(v("a", 3000))
+        self.assertAlmostEqual(memoria.consultar("select ganho_dia from videos")[0]["ganho_dia"], 1000, delta=2)
+
+    def test_consulta_nao_altera_nem_abre_outro_banco(self):
+        self.guardar(v("a", 1))
+        for sql in ("delete from videos", "attach 'x.db' as x", "pragma query_only=off"):
+            with self.assertRaises(sqlite3.Error):
+                memoria.consultar(sql)
+        self.assertEqual(len(memoria.consultar("select 1 from videos")), 1)
+
+    def test_exemplos_dados_ao_agente_funcionam(self):
+        self.guardar(v("a", 1, titulo="x #natal"))
+        for sql in memoria.EXEMPLOS.values():
+            memoria.consultar(sql)
+
+    def test_aceita_banco_da_primeira_versao(self):
+        db = sqlite3.connect(self.pasta / "radar.db")
+        db.executescript("create table video(id text primary key, plataforma text, autor text, url text, titulo text, publicado real, duracao real, seguidores integer);"
+                         "create table nicho_video(nicho text, video text, primary key(nicho, video)); insert into nicho_video values('bola', 'youtube:a')")
+        db.close()
+        self.guardar(v("a", 7))
+        self.assertEqual(memoria.consultar("select termo, views from achados join videos on id=video"), [{"termo": "bola", "views": 7}])
+
+
+    def test_data_exata_substitui_a_estimada(self):
+        self.guardar(v("a", 1, dias=365))
+        self.guardar({**v("a", 1, dias=400), "data_exata": 1})
+        self.guardar(v("a", 1, dias=365))
+        l = memoria.consultar("select idade_dias, data_exata from videos")[0]
+        self.assertAlmostEqual(l["idade_dias"], 400, delta=0.1)
+        self.assertEqual(l["data_exata"], 1)
+
+
+class Folha(ComMemoria):
+    def abrir(self):
+        self.guardar(*[v(f"{c}{i}", n, canal=c) for c in ("ana", "bia") for i, n in ((1, 900), (2, 100))])
+        with patch.object(folha, "baixar_capa", return_value=Path("x")), patch.object(folha, "montar"):
+            return folha.abrir("p", "select id, case when views>500 then 'estouro' else 'comum' end grupo from videos")
+
+    def test_nao_entrega_o_grupo_antes_das_notas(self):
+        r = self.abrir()
+        self.assertTrue(r["cega"])
+        self.assertEqual({tuple(x) for x in r["videos"]}, {("n", "titulo")})
+
+    def test_video_ja_visto_nao_da_pontaria(self):
+        self.guardar(v("ana1", 900, canal="ana"))
+        memoria.marcar_vistos(["youtube:ana1"])
+        r = self.abrir()
+        self.assertEqual(r["ja_vistos_nao_contam_na_pontaria"], 1)
+        s = folha.anotar(r["folha"], {str(n): {"palpite": "estouro"} for n in range(1, 5)})
+        self.assertEqual(s["pontaria"]["de"], 3)
+
+    def test_exige_todos_e_depois_conta(self):
+        r = self.abrir()
+        with self.assertRaisesRegex(RuntimeError, "faltam"):
+            folha.anotar(r["folha"], {"1": {"palpite": "estouro"}})
+        s = folha.anotar(r["folha"], {str(n): {"palpite": "estouro"} for n in range(1, 5)}, modelo="m")
+        self.assertEqual(s["pontaria"], {"acertos": 2, "de": 4, "acaso": 2.0})
+        self.assertEqual(mundo.modelos()["m"]["acertos"], 2)
+        with self.assertRaisesRegex(RuntimeError, "depois de revelar"):
+            folha.anotar(r["folha"], {"1": {"palpite": "comum"}})
+        self.assertEqual(folha.anotar(r["folha"], {"1": {"cor": "azul"}})["campos_apos_revelar"], ["cor"])
+
+
+class Mundo(ComMemoria):
+    def apostar(self, horas):
+        self.guardar(v("a", 100))
+        return mundo.apostar("a passa de 500", "select views>500 from videos where id='youtube:a'", 0.8, horas, ["youtube:a"], "m")["aposta"]
+
+    def medir(self, views=None, lidos=("youtube:a",)):
+        def busca(alvos, segundos):
+            if views is not None:
+                self.guardar(v("a", views))
+            return {"lidos": {a: "youtube:a" for a in alvos if a in lidos}, "erros": {}}
+        with patch.object(mundo, "buscar", side_effect=busca):
+            return mundo.medir()
+
+    def test_aposta_so_fecha_depois_do_prazo(self):
+        self.apostar(1)
+        self.assertEqual(self.medir(900)["apostas_resolvidas"], [])
+
+    def test_mundo_decide_e_modelo_ganha_nota(self):
+        self.apostar(0)
+        self.assertTrue(self.medir(900)["apostas_resolvidas"][0]["aconteceu"])
+        self.assertEqual(self.medir(1)["apostas_resolvidas"], [])
+        self.assertEqual(mundo.modelos()["m"]["erro_quadratico"], 0.04)
+
+    def test_sem_medida_nova_continua_aberta(self):
+        nome = self.apostar(0)
+        self.assertEqual(self.medir(lidos=())["sem_medida_nova"], [nome])
+
+    def test_sem_base_para_julgar_anula_e_nao_vira_erro(self):
+        self.guardar(v("a", 100))
+        mundo.apostar("acima do canal", "select vezes>1 from videos where id='youtube:a'", 0.4, 0, ["youtube:a"], "m")
+        r = self.medir(900)["apostas_resolvidas"][0]
+        self.assertEqual((r["aconteceu"], r["anulada"]), (None, True))
+        self.assertEqual(self.medir(900)["apostas_resolvidas"], [])
+        self.assertEqual(mundo.modelos(), {})
+
+    def test_aposta_antes_de_postar(self):
+        (self.pasta / "x").mkdir()
+        (self.pasta / "x/roteiro.json").write_text('{"versoes": {"a": {}}}')
+        sql = "select v.views>500 from posts p join videos v on v.id=p.video where p.producao='x'"
+        mundo.apostar("x passa de 500", sql, 0.6, 0, ["x/a"], "m")
+        self.assertEqual(self.medir()["apostas_resolvidas"], [])  # o prazo nem começou
+        mundo.registrar("x/a", "http://u")
+        self.assertTrue(self.medir(900, lidos=("http://u",))["apostas_resolvidas"][0]["aconteceu"])
+
+    def test_recusa_o_que_ja_aconteceu(self):
+        self.guardar(v("a", 900))
+        with self.assertRaisesRegex(RuntimeError, "já é verdade"):
+            mundo.apostar("x", "select views>500 from videos", 0.9, 1, ["youtube:a"])
+
+    def test_registrar_duas_vezes_nao_duplica(self):
+        (self.pasta / "x").mkdir()
+        (self.pasta / "x/roteiro.json").write_text('{"hook": "h", "versoes": {"a": {}}}')
+        mundo.registrar("x/a", "http://u")
+        mundo.registrar("x/a", "http://u", 50)
+        self.assertEqual([l["views"] for l in memoria.consultar(memoria.SQL_POSTS)], [50])
+        with self.assertRaises(RuntimeError):
+            mundo.registrar("x/z", "http://u")
+
+
+class Leitores(unittest.TestCase):
     def test_le_views_e_idade_do_cartao(self):
         casos = {"Pão, fácil, 5,9 milhões de visualizações, há 2 semanas - ver o Shorts": ("Pão, fácil", 5900000, 14),
                  "X, 7,6 mil visualizações, há 12 horas - ver o Shorts": ("X", 7600, 0.5),
@@ -79,26 +199,27 @@ class Agora(unittest.TestCase):
             leitores.ler_tiktok("<html><script>oi()</script></html>")
 
     def test_tema_vazio_nao_e_quebra(self):
-        vazio = {"lidos": 0, "notados": []}
         with patch.object(leitores, "pagina_tiktok", return_value=([{"id": "1"}], 5)):
-            self.assertFalse(agora.quebrou("tiktok", vazio))
+            self.assertTrue(coleta.respira("tiktok"))
         with patch.object(leitores, "pagina_tiktok", side_effect=leitores.Mudou("x")):
-            self.assertTrue(agora.quebrou("tiktok", vazio))
+            self.assertFalse(coleta.respira("tiktok"))
 
     def test_hashtag_sem_espaco_nem_acento(self):
-        self.assertEqual(agora.hashtags("São João")[:2], ["sãojoão", "saojoao"])
+        self.assertEqual(coleta.hashtags("São João"), ["sãojoão", "saojoao"])
 
-    def test_nota_ignora_os_tres_mais_novos(self):
-        canal = [{"id": f"n{i}", "views": 1} for i in range(3)] + [{"id": f"v{i}", "views": 100} for i in range(10)]
-        self.assertEqual(agora.notar({"id": "x", "views": 500}, canal), {"lift": 5.0, "amostra": 10, "confianca": "alta"})
+    def test_separa_canal_de_termo(self):
+        self.assertEqual(coleta.endereco("https://www.tiktok.com/@a.b_c/video/123"), ("tiktok", "a.b_c"))
+        self.assertEqual(coleta.endereco("https://www.youtube.com/@CazeTV/shorts"), ("youtube", "CazeTV"))
+        self.assertIsNone(coleta.endereco("receita fácil"))
 
-
-class Coleta(unittest.TestCase):
-    def test_entende_links(self):
-        self.assertEqual(coleta.endereco("https://www.tiktok.com/@a.b_c/video/123"), "tiktok:a.b_c")
-        self.assertEqual(coleta.endereco("https://www.youtube.com/@CazeTV/shorts"), "youtube:CazeTV")
+    def test_link_de_video_nao_e_lido_como_canal(self):
+        db = sqlite3.connect(":memory:")
+        db.execute("create table video(id text, url text)")
+        for link in ("https://www.tiktok.com/@a/video/123", "https://youtu.be/abcdefghijk", "https://www.instagram.com/reel/x/"):
+            self.assertEqual(coleta.entender(db, link), ("video", link))
+        self.assertEqual(coleta.entender(db, "tiktok:ana"), ("canal", ("tiktok", "ana")))
         with self.assertRaises(RuntimeError):
-            coleta.endereco("https://exemplo.com/x")
+            coleta.entender(db, "https://exemplo.com/x")
 
     def test_mudancas_seguidas_viram_uma(self):
         self.assertEqual(desmonte.agrupar([0.1, 0.2, 0.3, 2.0, 2.1, 5.0]), [0.1, 2.0, 5.0])
@@ -127,29 +248,10 @@ class Estudio(unittest.TestCase):
         with self.assertRaisesRegex(estudio.Erro, "fora do vídeo"):
             self.planejar({"cenas": [{"video": "x.mp4", "de": 0, "ate": 11}]})
 
-    def test_avisa_texto_rapido_e_comeco_mudo(self):
-        p = self.planejar({"cenas": [{"video": "x.mp4", "ate": 5}, {"video": "x.mp4", "ate": 1, "texto": "texto longo demais para um segundo só"}]})
-        self.assertIn("precisa de", p["avisos"][0])
-        self.assertIn("primeiro quadro", p["avisos"][1])
-
-
-class Placar(unittest.TestCase):
-    def test_veredito_exige_tres_posts(self):
-        def posts(n, lift):
-            return {f"u{i}": {"hook": "h", "lift": lift} for i in range(n)}
-        self.assertEqual(placar.resumir(posts(2, 9))[0]["veredito"], "poucos posts")
-        self.assertEqual(placar.resumir(posts(3, 2))[0]["veredito"], "repetir")
-        self.assertEqual(placar.resumir(posts(3, 0.5))[0]["veredito"], "largar")
-
-    def test_registrar_duas_vezes_nao_duplica(self):
-        with tempfile.TemporaryDirectory() as d, patch.object(placar, "ARQ", Path(d) / "p.json"), patch.object(placar, "PRODUCOES", Path(d)):
-            (Path(d) / "x").mkdir()
-            (Path(d) / "x/roteiro.json").write_text('{"hook": "h", "versoes": {"a": {}}}')
-            placar.registrar("x/a", "http://u")
-            placar.registrar("x/a", "http://u", 50)
-            self.assertEqual([p["views"] for p in json.loads((Path(d) / "p.json").read_text()).values()], [50])
-            with self.assertRaises(RuntimeError):
-                placar.registrar("x/z", "http://u")
+    def test_mostra_o_ritmo_da_leitura(self):
+        p = self.planejar({"cenas": [{"video": "x.mp4", "ate": 5}, {"video": "x.mp4", "ate": 1, "texto": "dez letras"}]})
+        f = estudio.fatos(p)
+        self.assertEqual((f["duracao"], f["cenas"][1]["entra"], f["textos"][0]["entra"]), (6.0, 5.0, 5.0))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,11 @@
+{
+  "afirma": "maiores entregadas passa de 120 mil",
+  "sql": "select views>120000 from videos where id='tiktok:7722975025334160661'",
+  "chance": 0.55,
+  "feita": 1798172698.2708154,
+  "vence": 1798431898.2708154,
+  "reler": [
+    "tiktok:7722975025334160661"
+  ],
+  "modelo": "claude-opus-5-6"
+}

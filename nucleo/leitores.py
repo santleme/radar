@@ -15,9 +15,13 @@ class Mudou(RuntimeError):
     """A página abriu, mas não tem mais os dados que sabemos ler."""
 
 
-def abrir(url):
+def bytes_de(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=NAVEGADOR), timeout=20) as r:
-        return r.read().decode("utf-8", "replace")
+        return r.read()
+
+
+def abrir(url):
+    return bytes_de(url).decode("utf-8", "replace")
 
 
 def objetos(html):
@@ -105,6 +109,7 @@ def ler_tiktok(html):
                 (campo(a, r"unique_?id") for k, a in o.items() if re.search("author", k, re.I) and isinstance(a, dict)), None)
             if autor:
                 achados.setdefault(id, {"id": id, "rede": "tiktok", "titulo": campo(o, "desc|description|title|caption") or "", "views": int(plays),
+                                        "capa": campo(o, r"(origin_?)?cover(_?url)?", str),
                                         "canal": autor, "idade_dias": (time.time() - (int(id) >> 32)) / 86400,
                                         "url": f"https://www.tiktok.com/@{autor}/video/{id}"})
         elif plays and campo(o, r"video_?count"):

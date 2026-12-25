@@ -1,0 +1,11 @@
+{
+  "afirma": "quem dancou melhor passa de 60 mil",
+  "sql": "select views>60000 from videos where id='tiktok:7722527874930068737'",
+  "chance": 0.5,
+  "feita": 1798172699.414668,
+  "vence": 1798431899.414668,
+  "reler": [
+    "tiktok:7722527874930068737"
+  ],
+  "modelo": "claude-opus-5-6"
+}

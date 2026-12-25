@@ -1,0 +1,626 @@
+{
+  "pergunta": "a abertura sozinha entrega quem estourou",
+  "sql": "with e as (select * from (select *, row_number() over(partition by rede, canal order by vezes desc) r from videos where canal_n>12 and canal_mediana>1000) where r=1 and vezes>5 order by random() limit 18)\nselect id, 'estouro' grupo from e union all\nselect id, 'comum' from (select v.id, row_number() over(partition by v.rede, v.canal order by abs(v.vezes-1)) r from videos v join e on e.canal=v.canal and e.rede=v.rede and e.id<>v.id) where r=1\n",
+  "em": "2026-12-25 01:22",
+  "videos": [
+    {
+      "n": 1,
+      "grupo": "comum",
+      "id": "youtube:II4GOv7GS1U",
+      "rede": "youtube",
+      "canal": "LetíciaMariaCampos",
+      "url": "https://www.youtube.com/shorts/II4GOv7GS1U",
+      "titulo": "Eu danço!!!!🤍🩷🙏🏻 #desflopacomu #kpop #issovaiservergonhoso",
+      "views": 1100,
+      "vezes": 1.0,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 2,
+      "grupo": "comum",
+      "id": "youtube:FDB6bNbGV90",
+      "rede": "youtube",
+      "canal": "kairufut",
+      "url": "https://www.youtube.com/shorts/FDB6bNbGV90",
+      "titulo": "Impossível ter um jogador com a letra Z! #futebol # #loucosporfutebol #brasileirão",
+      "views": 37000,
+      "vezes": 0.97,
+      "canal_n": 39,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 3,
+      "grupo": "estouro",
+      "id": "youtube:bdSYJMzq2zQ",
+      "rede": "youtube",
+      "canal": "Universodabola-y2c",
+      "url": "https://www.youtube.com/shorts/bdSYJMzq2zQ",
+      "titulo": "TOP 5 PÊNALTIS INESQUECÍVEIS DA SELEÇÃO BRASILEIRA 🇧🇷🥶 #shorts #futebol #top5 #universodabola",
+      "views": 204000,
+      "vezes": 7.29,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 4,
+      "grupo": "estouro",
+      "id": "youtube:EgIbnn1rwG8",
+      "rede": "youtube",
+      "canal": "fabyreceitas",
+      "url": "https://www.youtube.com/shorts/EgIbnn1rwG8",
+      "titulo": "Tiras de Queijo 🧀 #receitas #food #stevenuniverse #queijo #receitasfaceis #nostalgia #receita",
+      "views": 8800000,
+      "vezes": 2146.34,
+      "canal_n": 47,
+      "idade_dias": 90.0,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 5,
+      "grupo": "comum",
+      "id": "youtube:cqYme2c0JpQ",
+      "rede": "youtube",
+      "canal": "Universodabola-y2c",
+      "url": "https://www.youtube.com/shorts/cqYme2c0JpQ",
+      "titulo": "TOP 5 DEFESAS DA 2ª RODADA DA COPA DO MUNDO 2026! PARTE 2 🧤🔥 #shorts #top5 #universodabola #futebol",
+      "views": 28000,
+      "vezes": 0.97,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 6,
+      "grupo": "comum",
+      "id": "youtube:Nr9qIDNdQ64",
+      "rede": "youtube",
+      "canal": "dosedecuriosidade-g2f",
+      "url": "https://www.youtube.com/shorts/Nr9qIDNdQ64",
+      "titulo": "ÁGUA-VIVA TE QUEIMOU? NÃO FAÇA ISSO! 🚨",
+      "views": 1200,
+      "vezes": 1.0,
+      "canal_n": 15,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 7,
+      "grupo": "estouro",
+      "id": "youtube:GZjKDpbNClo",
+      "rede": "youtube",
+      "canal": "thaunovaes",
+      "url": "https://www.youtube.com/shorts/GZjKDpbNClo",
+      "titulo": "Tem que ter um bom motivo pra fazer mais uma 😅 #academia #memeacademia #viralreels  #viralshorts",
+      "views": 80000,
+      "vezes": 12.6,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 8,
+      "grupo": "comum",
+      "id": "youtube:teRERRn3qyI",
+      "rede": "youtube",
+      "canal": "CozinhaCriativa-",
+      "url": "https://www.youtube.com/shorts/teRERRn3qyI",
+      "titulo": "O jeito certo de fazer cuscuz #cuscuz #nordeste #receitas #jantar #viral",
+      "views": 50000,
+      "vezes": 0.88,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 9,
+      "grupo": "estouro",
+      "id": "youtube:ef3_3cJ0moU",
+      "rede": "youtube",
+      "canal": "girlstime2.0",
+      "url": "https://www.youtube.com/shorts/ef3_3cJ0moU",
+      "titulo": "NINGUÉM MERECEEEE #gloss #francinyehlke #girls #garota #glossdafran",
+      "views": 92000,
+      "vezes": 8.36,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 10,
+      "grupo": "estouro",
+      "id": "youtube:KjwtfkWITsM",
+      "rede": "youtube",
+      "canal": "dosedecuriosidade-g2f",
+      "url": "https://www.youtube.com/shorts/KjwtfkWITsM",
+      "titulo": "Isso é PROIBIDO no Brasil e quase ninguém sabe 🚫😱",
+      "views": 12000,
+      "vezes": 10.0,
+      "canal_n": 15,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 11,
+      "grupo": "comum",
+      "id": "youtube:b-QXadxzeMY",
+      "rede": "youtube",
+      "canal": "SamaraMarinho",
+      "url": "https://www.youtube.com/shorts/b-QXadxzeMY",
+      "titulo": "Desastrada direto pro chão #playcomyoutube",
+      "views": 9300,
+      "vezes": 0.98,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 12,
+      "grupo": "estouro",
+      "id": "youtube:BHEWyW4Ew9o",
+      "rede": "youtube",
+      "canal": "AquelaReceita",
+      "url": "https://www.youtube.com/shorts/BHEWyW4Ew9o",
+      "titulo": "Mousse Diferente!",
+      "views": 6700000,
+      "vezes": 432.26,
+      "canal_n": 48,
+      "idade_dias": 1460.0,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 13,
+      "grupo": "comum",
+      "id": "youtube:KgOzXYbpLwI",
+      "rede": "youtube",
+      "canal": "thaunovaes",
+      "url": "https://www.youtube.com/shorts/KgOzXYbpLwI",
+      "titulo": "🫠🫠 #academia #memes #humorfitness #viralshorts  #viral",
+      "views": 6800,
+      "vezes": 1.04,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 14,
+      "grupo": "comum",
+      "id": "youtube:6OXweA996Cc",
+      "rede": "youtube",
+      "canal": "gabrielebrendaa",
+      "url": "https://www.youtube.com/shorts/6OXweA996Cc",
+      "titulo": "Resultado da maquiagem ☃️",
+      "views": 21000,
+      "vezes": 1.0,
+      "canal_n": 50,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 15,
+      "grupo": "estouro",
+      "id": "youtube:1TXGNgAiG_c",
+      "rede": "youtube",
+      "canal": "BELEZAFALANTE",
+      "url": "https://www.youtube.com/shorts/1TXGNgAiG_c",
+      "titulo": "Pare de usar a esponjinha seca 😳 #makeup #shorts #maquiagem",
+      "views": 647000,
+      "vezes": 67.4,
+      "canal_n": 44,
+      "idade_dias": 180.0,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 16,
+      "grupo": "comum",
+      "id": "youtube:KtztdFfsi5Y",
+      "rede": "youtube",
+      "canal": "fabyreceitas",
+      "url": "https://www.youtube.com/shorts/KtztdFfsi5Y",
+      "titulo": "Rocambole Salgado #receitas #rocambole #paorecheado #salgado #lanche #shortvideo",
+      "views": 4100,
+      "vezes": 1.0,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 17,
+      "grupo": "comum",
+      "id": "youtube:dtHsSCV4AbU",
+      "rede": "youtube",
+      "canal": "futestick",
+      "url": "https://www.youtube.com/shorts/dtHsSCV4AbU",
+      "titulo": "O Mundial do Palmeiras vai ter que esperar #futebol #flamengo#futebolbrasileiro",
+      "views": 43000,
+      "vezes": 1.0,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 18,
+      "grupo": "estouro",
+      "id": "youtube:36hvhwSvTEU",
+      "rede": "youtube",
+      "canal": "neyclip-f8w",
+      "url": "https://www.youtube.com/shorts/36hvhwSvTEU",
+      "titulo": "OQUE ESSA GAROTA FEZ AQUI😱 #futebol",
+      "views": 792000,
+      "vezes": 54.62,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 19,
+      "grupo": "comum",
+      "id": "youtube:95Cdjd6X818",
+      "rede": "youtube",
+      "canal": "BELEZAFALANTE",
+      "url": "https://www.youtube.com/shorts/95Cdjd6X818",
+      "titulo": "Você usa sua toca de cetim assim?(ERRO GRAVE) #cabelo #estetica #fyp",
+      "views": 9900,
+      "vezes": 0.98,
+      "canal_n": 44,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 20,
+      "grupo": "comum",
+      "id": "youtube:r61VrFgydIo",
+      "rede": "youtube",
+      "canal": "AquelaReceita",
+      "url": "https://www.youtube.com/shorts/r61VrFgydIo",
+      "titulo": "Linguiça com couve-flor",
+      "views": 16000,
+      "vezes": 1.03,
+      "canal_n": 48,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 21,
+      "grupo": "estouro",
+      "id": "youtube:ntcsj5KMctw",
+      "rede": "youtube",
+      "canal": "futestick",
+      "url": "https://www.youtube.com/shorts/ntcsj5KMctw",
+      "titulo": "O Flamengo também não tinha Mundial #futebol #loucosporfutebol#flamengo",
+      "views": 3000000,
+      "vezes": 70.59,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 22,
+      "grupo": "comum",
+      "id": "youtube:hG3NsAZK8LU",
+      "rede": "youtube",
+      "canal": "IagoModesto",
+      "url": "https://www.youtube.com/shorts/hG3NsAZK8LU",
+      "titulo": "fazendo facecast #halloween",
+      "views": 40000,
+      "vezes": 0.95,
+      "canal_n": 48,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 23,
+      "grupo": "comum",
+      "id": "youtube:CYZTVNCTPMU",
+      "rede": "youtube",
+      "canal": "neyclip-f8w",
+      "url": "https://www.youtube.com/shorts/CYZTVNCTPMU",
+      "titulo": "NÃO DA PRA JOGAR JUNTO COM ELE #futebol",
+      "views": 15000,
+      "vezes": 1.03,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 24,
+      "grupo": "estouro",
+      "id": "youtube:DEtfBrkYYUQ",
+      "rede": "youtube",
+      "canal": "kessyamaquidora",
+      "url": "https://www.youtube.com/shorts/DEtfBrkYYUQ",
+      "titulo": "#shortvideo #makeup #beginnerfriendlymakeupforblackwomen #makeuptutorial #maquiagem",
+      "views": 23000,
+      "vezes": 12.11,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 25,
+      "grupo": "comum",
+      "id": "youtube:FtxrM31r8-o",
+      "rede": "youtube",
+      "canal": "kessyamaquidora",
+      "url": "https://www.youtube.com/shorts/FtxrM31r8-o",
+      "titulo": "bastidores desenho monterhigh #shortvideo #beginnerfriendlymakeupforblackwomen #artist #viral",
+      "views": 1900,
+      "vezes": 0.9,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 26,
+      "grupo": "estouro",
+      "id": "youtube:8B8iaZ_m17M",
+      "rede": "youtube",
+      "canal": "gabrielebrendaa",
+      "url": "https://www.youtube.com/shorts/8B8iaZ_m17M",
+      "titulo": "Tirando a maquiagem de Abóbora 🎃  #halloween2025",
+      "views": 30000000,
+      "vezes": 1428.57,
+      "canal_n": 50,
+      "idade_dias": 365.0,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 27,
+      "grupo": "estouro",
+      "id": "youtube:Js1vKeoPoGU",
+      "rede": "youtube",
+      "canal": "CozinhaCriativa-",
+      "url": "https://www.youtube.com/shorts/Js1vKeoPoGU",
+      "titulo": "Bombom de morango com bis ❤️🍓🍫 #receitas .#sobremesa #natal #viral",
+      "views": 1400000,
+      "vezes": 28.0,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 28,
+      "grupo": "estouro",
+      "id": "youtube:CyauecQK-cw",
+      "rede": "youtube",
+      "canal": "SamaraMarinho",
+      "url": "https://www.youtube.com/shorts/CyauecQK-cw",
+      "titulo": "Manda pra quem vai te dar uma dessa no Natal 🎄✨ #playcomyoutube",
+      "views": 317000,
+      "vezes": 34.64,
+      "canal_n": 46,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 29,
+      "grupo": "estouro",
+      "id": "youtube:eGtnc6CCElk",
+      "rede": "youtube",
+      "canal": "kairufut",
+      "url": "https://www.youtube.com/shorts/eGtnc6CCElk",
+      "titulo": "Todo time tem a letra \" A \" ? #futebol #futebolbrasileiro #realmadrid #barcelona #flamengo",
+      "views": 981000,
+      "vezes": 26.51,
+      "canal_n": 39,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 30,
+      "grupo": "estouro",
+      "id": "youtube:nZ38IQ0xoHQ",
+      "rede": "youtube",
+      "canal": "rankingbrabo",
+      "url": "https://www.youtube.com/shorts/nZ38IQ0xoHQ",
+      "titulo": "Top 5 Últimos Times Brasileiros no Mundial #shorts #futebol #flamengo #palmeiras #fluminense #top5",
+      "views": 2300000,
+      "vezes": 24.21,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": false
+      }
+    },
+    {
+      "n": 31,
+      "grupo": "estouro",
+      "id": "youtube:ZxxhcQ-Cgrs",
+      "rede": "youtube",
+      "canal": "LetíciaMariaCampos",
+      "url": "https://www.youtube.com/shorts/ZxxhcQ-Cgrs",
+      "titulo": "~Receitas para crianças fazerem ~ | sem fogo 🔥 #aesthetic #viraliza #nflopa",
+      "views": 845000,
+      "vezes": 768.18,
+      "canal_n": 46,
+      "idade_dias": 365.0,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 32,
+      "grupo": "estouro",
+      "id": "youtube:pIjwQiMyJ5k",
+      "rede": "youtube",
+      "canal": "IagoModesto",
+      "url": "https://www.youtube.com/shorts/pIjwQiMyJ5k",
+      "titulo": "#asmr removendo maquiagem 💚",
+      "views": 3600000,
+      "vezes": 90.0,
+      "canal_n": 48,
+      "idade_dias": 60.0,
+      "notas": {
+        "palpite": "comum",
+        "titulo_fixo_nomeia_situacao": false,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 33,
+      "grupo": "comum",
+      "id": "youtube:OgNBAbPD5q8",
+      "rede": "youtube",
+      "canal": "girlstime2.0",
+      "url": "https://www.youtube.com/shorts/OgNBAbPD5q8",
+      "titulo": "NENHUM HOMEM ENTENDERIA 🥹 #girls #garota #nails #unhas #dailygirl",
+      "views": 11000,
+      "vezes": 1.0,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": true
+      }
+    },
+    {
+      "n": 34,
+      "grupo": "comum",
+      "id": "youtube:Z_9ZrONvmP4",
+      "rede": "youtube",
+      "canal": "rankingbrabo",
+      "url": "https://www.youtube.com/shorts/Z_9ZrONvmP4",
+      "titulo": "Top 5 Últimos Times Brasileiros Vice Para Argentinos #shorts #futebol #top5 #ranking #libertadores",
+      "views": 95000,
+      "vezes": 0.89,
+      "canal_n": 47,
+      "idade_dias": null,
+      "notas": {
+        "palpite": "estouro",
+        "titulo_fixo_nomeia_situacao": true,
+        "entende_fora_do_nicho": false
+      }
+    }
+  ],
+  "modelo": "claude-opus-5-6",
+  "pontaria": {
+    "acertos": 20,
+    "de": 34,
+    "acaso": 17.0
+  },
+  "conclusao": "Título fixo não separa: 5/17 contra 7/17. Sem controle de época."
+}

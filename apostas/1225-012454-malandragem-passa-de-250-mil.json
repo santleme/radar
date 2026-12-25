@@ -1,0 +1,11 @@
+{
+  "afirma": "malandragem passa de 250 mil",
+  "sql": "select views>250000 from videos where id='youtube:dFPbBJ8LFnw'",
+  "chance": 0.35,
+  "feita": 1798172694.8519824,
+  "vence": 1798431894.8519824,
+  "reler": [
+    "youtube:dFPbBJ8LFnw"
+  ],
+  "modelo": "claude-opus-5-6"
+}

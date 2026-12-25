@@ -1,16 +1,12 @@
 """Caminhos e utilidades comuns."""
-import json, os, sys
+import json, os
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-DADOS, REFS, HOOKS, PRODUCOES = RAIZ / "dados", RAIZ / "referencias", RAIZ / "hooks", RAIZ / "producoes"
+DADOS, REFS, PRODUCOES = RAIZ / "dados", RAIZ / "referencias", RAIZ / "producoes"
+EXPERIMENTOS, APOSTAS, POSTS, SABER = RAIZ / "experimentos", RAIZ / "apostas", RAIZ / "posts.json", RAIZ / "SABER.md"
 DIA = 86400
-MADURO = 2       # dias até as views de um vídeo servirem de comparação
 MAX_CURTO = 180  # segundos
-
-
-def aviso(msg):
-    print(msg, file=sys.stderr)
 
 
 def gravar(caminho, dado):
@@ -23,10 +19,6 @@ def gravar(caminho, dado):
 
 def ler(caminho, padrao):
     return json.loads(caminho.read_text()) if caminho.exists() else padrao
-
-
-def config():
-    return ler(RAIZ / "nichos.json", {})
 
 
 def hypit(*args, timeout=300):

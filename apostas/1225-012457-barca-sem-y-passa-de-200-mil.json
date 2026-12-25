@@ -1,0 +1,11 @@
+{
+  "afirma": "barca sem Y passa de 200 mil",
+  "sql": "select views>200000 from videos where id='youtube:PpWRvCbRX94'",
+  "chance": 0.4,
+  "feita": 1798172697.128864,
+  "vence": 1798431897.128864,
+  "reler": [
+    "youtube:PpWRvCbRX94"
+  ],
+  "modelo": "claude-opus-5-6"
+}

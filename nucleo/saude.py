@@ -2,7 +2,7 @@
 import shutil, subprocess, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
-from . import agora, coleta, leitores
+from . import coleta, leitores
 from .base import DADOS, RAIZ
 
 DIAG = DADOS / "diagnostico"
@@ -20,7 +20,7 @@ def conferir(url, views):
 
 
 def yt_busca():
-    vs = leitores.busca_youtube("futebol", agora.SO_SHORTS[0])
+    vs = leitores.busca_youtube("futebol", coleta.SO_SHORTS[0])
     exigir(len(vs) >= 10 and any(v["idade_dias"] is not None for v in vs), f"só {len(vs)} vídeos, ou nenhum com idade")
     v = max(vs, key=lambda v: v["views"])
     conferir(f"https://www.youtube.com/shorts/{v['id']}", v["views"])
@@ -46,7 +46,7 @@ def tt_perfil():
 
 
 def trends():
-    exigir(len(agora.momento()) >= 3, "poucos assuntos")
+    exigir(len(coleta.momento()) >= 3, "poucos assuntos")
 
 
 def reserva_youtube():
@@ -54,18 +54,18 @@ def reserva_youtube():
 
 
 def reserva_tiktok():
-    exigir(coleta.perfil("tiktok:cazetv", 3), "sem vídeos")
+    exigir(coleta.canal_reserva("tiktok", "cazetv"), "sem vídeos")
 
 
 # fonte: (teste, página para guardar, onde consertar)
 YT, TT = "https://www.youtube.com/", "https://www.tiktok.com/embed/"
 FONTES = {
-    "youtube busca": (yt_busca, YT + "results?search_query=futebol&hl=pt&gl=BR&sp=EgIQCQ%3D%3D", "nucleo/leitores.py: ler_youtube, ler_cartao; filtro em agora.py: SO_SHORTS"),
+    "youtube busca": (yt_busca, YT + "results?search_query=futebol&hl=pt&gl=BR&sp=EgIQCQ%3D%3D", "nucleo/leitores.py: ler_youtube, ler_cartao; filtro em coleta.py: SO_SHORTS"),
     "youtube canal": (yt_canal, YT + "@CazeTV/shorts?hl=pt&gl=BR", "nucleo/leitores.py: ler_youtube, ler_cartao"),
     "youtube dono": (yt_dono, None, "nucleo/leitores.py: dono_youtube"),
     "tiktok hashtag": (tt_tag, TT + "tag/futebol", "nucleo/leitores.py: ler_tiktok"),
     "tiktok perfil": (tt_perfil, TT + "@cazetv", "nucleo/leitores.py: ler_tiktok"),
-    "google trends": (trends, "https://trends.google.com/trending/rss?geo=BR", "nucleo/agora.py: momento"),
+    "google trends": (trends, "https://trends.google.com/trending/rss?geo=BR", "nucleo/coleta.py: momento"),
     "reserva youtube (yt-dlp)": (reserva_youtube, None, "./radar saude --atualizar"),
     "reserva tiktok (yt-dlp)": (reserva_tiktok, None, "./radar saude --atualizar"),
 }

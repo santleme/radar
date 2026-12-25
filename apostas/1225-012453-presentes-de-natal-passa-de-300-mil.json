@@ -1,0 +1,11 @@
+{
+  "afirma": "presentes de natal passa de 300 mil",
+  "sql": "select views>300000 from videos where id='youtube:hvnYTYnrSQk'",
+  "chance": 0.4,
+  "feita": 1798172693.7105737,
+  "vence": 1798431893.710574,
+  "reler": [
+    "youtube:hvnYTYnrSQk"
+  ],
+  "modelo": "claude-opus-5-6"
+}

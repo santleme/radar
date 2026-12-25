@@ -4,28 +4,16 @@
   "titulo": "🇧🇷Gabriel Jesus arrebentando no Barça!  Barcelona reviveu o futebol d...",
   "duracao": 5.642,
   "views": 1100000,
-  "nota": {
-    "n": 1,
-    "id": "tiktok:7719658358252375317",
-    "url": "https://www.tiktok.com/@desimpedidos/video/7719658358252375317",
-    "autor": "desimpedidos",
-    "titulo": "🇧🇷Gabriel Jesus arrebentando no Barça!  Barcelona reviveu o futebol d...",
-    "views": 1100000,
-    "lift": 123.2,
-    "confianca": "alta",
-    "base": "mesma idade",
-    "amostra": 10,
-    "ritmo": null,
-    "idade_dias": 9.2,
-    "duracao": 5.0,
-    "views_por_seguidor": null,
-    "shares_por_mil": 1.4,
-    "saves_por_mil": 8.9,
-    "som": null,
-    "nichos": "futebol-humor"
-  },
   "mudancas_visuais": [],
-  "fala_3s": "Valeu! Vou pegar um pouquinho aqui",
-  "fala": "Valeu! Vou pegar um pouquinho aqui",
+  "falas": [
+    [
+      0.0,
+      "Valeu!"
+    ],
+    [
+      1.02,
+      "Vou pegar um pouquinho aqui"
+    ]
+  ],
   "avisos": []
 }
