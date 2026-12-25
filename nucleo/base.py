@@ -15,6 +15,7 @@ def aviso(msg):
 
 def gravar(caminho, dado):
     """Grava em arquivo temporário e renomeia, para nunca deixar JSON pela metade."""
+    caminho.parent.mkdir(parents=True, exist_ok=True)
     tmp = caminho.with_suffix(caminho.suffix + ".tmp")
     tmp.write_text(json.dumps(dado, ensure_ascii=False, indent=2) + "\n")
     os.replace(tmp, caminho)

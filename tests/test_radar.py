@@ -2,7 +2,7 @@ import json, sys, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from nucleo import agora, coleta, desmonte, estudio, leitores, placar
+from nucleo import agora, base, coleta, desmonte, estudio, leitores, placar
 from nucleo.nota import padroes, pontuar, ritmo
 
 
@@ -102,6 +102,13 @@ class Coleta(unittest.TestCase):
 
     def test_mudancas_seguidas_viram_uma(self):
         self.assertEqual(desmonte.agrupar([0.1, 0.2, 0.3, 2.0, 2.1, 5.0]), [0.1, 2.0, 5.0])
+
+
+class Base(unittest.TestCase):
+    def test_grava_em_projeto_recem_clonado(self):
+        with tempfile.TemporaryDirectory() as d:
+            base.gravar(Path(d) / "dados/x.json", [1])
+            self.assertEqual(base.ler(Path(d) / "dados/x.json", None), [1])
 
 
 class Estudio(unittest.TestCase):
