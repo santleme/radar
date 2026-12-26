@@ -176,8 +176,8 @@ EXEMPLOS = {
         "select id, canal, titulo, views, ganho_dia, ganho_em_h, round(1.0*ganho_dia/canal_mediana,1) canais_por_dia, vezes, idade_dias from videos where ganho_dia>0 and canal_n>8 and canal_mediana>500 order by canais_por_dia desc limit 20",
     "recentes de um tema, com o lugar de cada um no próprio canal":
         "select id, v.canal, titulo, views, vezes, canal_n, idade_dias from achados join videos v on id=video where termo='academia' and idade_dias<15 order by vezes desc limit 20",
-    "com que frequência um vídeo passa de 1, 2 e 5 vezes o normal do canal":
-        "select rede, count(*) n, avg(vezes>1) acima, avg(vezes>2) dobro, avg(vezes>5) estouro from videos where canal_n>12 and ordem between 3 and 40 group by rede",
+    "com que frequência um vídeo passa de 1, 2 e 5 vezes o normal do canal, fora os mais novos (o TikTok não tem ordem, então vai pela idade)":
+        "select rede, count(*) n, avg(vezes>1) acima, avg(vezes>2) dobro, avg(vezes>5) estouro from videos where canal_n>12 and (ordem between 3 and 40 or rede='tiktok' and idade_dias>3) group by rede",
     "para apostar em um post que ainda vai sair, com --reler producao/versao":
         "select v.vezes>1 from posts p join videos v on v.id=p.video where p.producao='nome' and p.versao='a'",
     "o que passou do normal do canal nesta semana":

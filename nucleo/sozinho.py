@@ -1,5 +1,5 @@
 """O Radar sem ninguém chamando. O pulso mede o mundo, sem IA. O turno acorda um agente para pensar sobre o que mudou."""
-import fcntl, json, os, shlex, shutil, subprocess, time
+import fcntl, json, os, re, shlex, shutil, subprocess, time
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -147,8 +147,17 @@ def desligar(tipo=None):
     return estado()
 
 
+def pasta_agendada(tipo):
+    """Para qual pasta o agendamento da máquina aponta. Outra cópia do Radar não é vigiada por ele."""
+    servico = UNIDADES / f"radar-{tipo}.service"
+    achou = (UNIDADES / f"radar-{tipo}.timer").exists() and servico.exists() and re.search(r"^WorkingDirectory=(.+)$", servico.read_text(), re.M)
+    return achou[1] if achou else None
+
+
 def estado():
     comando = ler(AJUSTE, {}).get("agente")
-    return {"ligado": {t: (UNIDADES / f"radar-{t}.timer").exists() for t in QUANDO}, "agenda": QUANDO, "agente": comando and comando[0],
+    pastas = {t: pasta_agendada(t) for t in QUANDO}
+    outras = {t: p for t, p in pastas.items() if p and p != str(RAIZ)}
+    return {"ligado": {t: p == str(RAIZ) for t, p in pastas.items()}, **({"agendado_para_outra_pasta": outras} if outras else {}), "agenda": QUANDO, "agente": comando and comando[0],
             "proximo_turno": comando and time.strftime("%Y-%m-%d %H:%M", time.localtime(ler(PROXIMO, {"em": time.time()})["em"])),
             "ultimos": ultimos(), "recado_para_a_pessoa": RECADO.read_text().strip() or None if RECADO.exists() else None}

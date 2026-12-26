@@ -50,7 +50,12 @@ def apostar(afirma, sql, chance, horas, reler, modelo=None):
     aposta = {"afirma": afirma, "sql": sql, "chance": chance, "feita": time.time(), "horas": horas,
               "vence": None if set(reler) & versoes() else time.time() + horas * 3600, "reler": reler, "modelo": modelo}
     gravar(APOSTAS / f"{nome}.json", aposta)
-    return {"aposta": nome, "vence": time.strftime("%Y-%m-%d %H:%M", time.localtime(aposta["vence"])) if aposta["vence"] else f"{horas:g} h depois do postei"}
+    avisos = []
+    if any("instagram" in (alvo if alvo.startswith(("http", "instagram:")) else "") for alvo in reler):
+        avisos.append("o Instagram não mostra views sem login e o medir não fecha aposta que precise reler de lá: ela fica aberta para sempre, sem ser anulada")
+    elif set(reler) & versoes():
+        avisos.append("vale para post no TikTok ou no YouTube; se for no Instagram, o medir não consegue reler e a aposta fica aberta para sempre, sem ser anulada")
+    return {**({"atencao": avisos} if avisos else {}), "aposta": nome, "vence": time.strftime("%Y-%m-%d %H:%M", time.localtime(aposta["vence"])) if aposta["vence"] else f"{horas:g} h depois do postei"}
 
 
 def medir():

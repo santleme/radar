@@ -58,6 +58,12 @@ class Memoria(ComMemoria):
         for sql in memoria.EXEMPLOS.values():
             memoria.consultar(sql)
 
+    def test_frequencia_de_estouro_conta_as_duas_redes(self):
+        for rede, ordem in (("youtube", True), ("tiktok", False)):
+            self.guardar(*[coleta.video(rede, f"{rede}{i}", "ana", "http://x", "oi", time.time() - 10 * 86400, views=100 + i, ordem=i if ordem else None) for i in range(20)])
+        sql = next(s for n, s in memoria.EXEMPLOS.items() if n.startswith("com que frequência"))
+        self.assertEqual({l["rede"] for l in memoria.consultar(sql)}, {"youtube", "tiktok"})
+
     def test_indice_do_saber_guarda_a_afirmacao_e_o_que_nao_tem_negrito(self):
         texto = "# T\n\n- **Vale isto.** porque 0,6\n  e mais\n  - detalhe\n- sem negrito\n  que continua\nparágrafo"
         self.assertEqual(memoria.indice(texto), ["# T", "- Vale isto.", "- sem negrito que continua", "parágrafo"])
@@ -146,6 +152,12 @@ class Mundo(ComMemoria):
         mundo.registrar("x/a", "http://u")
         self.assertTrue(self.medir(900, lidos=("http://u",))["apostas_resolvidas"][0]["aconteceu"])
 
+    def test_avisa_a_aposta_que_o_medir_nao_fecha(self):
+        self.guardar(v("a", 1))
+        sql = "select views>5 from videos where id='youtube:a'"
+        self.assertNotIn("atencao", mundo.apostar("x", sql, 0.5, 1, ["youtube:a"]))
+        self.assertIn("fica aberta", mundo.apostar("y", sql, 0.5, 1, ["https://www.instagram.com/reel/abc/"])["atencao"][0])
+
     def test_recusa_o_que_ja_aconteceu(self):
         self.guardar(v("a", 900))
         with self.assertRaisesRegex(RuntimeError, "já é verdade"):
@@ -189,6 +201,14 @@ class Sozinho(ComMemoria):
         for proibido in (sozinho.ligar, sozinho.desligar):
             with patch.dict("os.environ", {"RADAR_TURNO": "1"}), self.assertRaisesRegex(RuntimeError, "só uma pessoa"):
                 proibido()
+
+    def test_so_diz_ligado_se_a_agenda_for_desta_pasta(self):
+        with patch.object(sozinho, "UNIDADES", self.pasta):
+            (self.pasta / "radar-pulso.timer").touch()
+            for pasta, ligado in ((sozinho.RAIZ, True), ("/outra/copia", False)):
+                (self.pasta / "radar-pulso.service").write_text(f"[Service]\nWorkingDirectory={pasta}\n")
+                e = sozinho.estado()
+                self.assertEqual((e["ligado"]["pulso"], "agendado_para_outra_pasta" in e), (ligado, not ligado))
 
     def test_video_parado_nao_enche_a_memoria(self):
         for views in (5, 5, 5, 5, 9):
@@ -392,6 +412,16 @@ class Revisao(ComMemoria):
             r = coleta.buscar(["https://youtu.be/ruim", "https://youtu.be/bom"], 5)
         self.assertEqual(r["videos_lidos"], 1)
         self.assertTrue(r["erros"])
+
+    def test_busca_por_tema_diz_o_que_achou_e_como_ver(self):
+        pagina = [{"id": "1", "titulo": "oi", "views": 5, "idade_dias": 1, "url": "http://x", "canal": "ana"}]
+        with patch.object(coleta, "banco", memoria.banco), patch.object(leitores, "pagina_tiktok", return_value=(pagina, 9)), patch.object(coleta, "canal_tiktok", return_value=[]):
+            r = coleta.buscar(["pão d'água"], 5, ["tiktok"])
+        self.assertEqual(r["achou_por_tema"], {"pão d'água": 1})
+        self.assertEqual([l["id"] for l in memoria.consultar(r["ver_com_sql"])], ["tiktok:1"])
+        self.guardar(*[v(f"y{i}", 5, dias=0.1) for i in range(40)], termo="pão d'água")  # uma rede cheia de novos não esconde a outra
+        redes = [l["rede"] for l in memoria.consultar(r["ver_com_sql"])]
+        self.assertEqual((redes.count("youtube"), redes.count("tiktok")), (20, 1))
 
     def test_rede_bloqueada_para_e_a_outra_continua(self):
         pedidos = []

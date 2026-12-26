@@ -141,6 +141,14 @@ def respira(rede):
         return False
 
 
+def consulta_dos_temas(termos):
+    """A consulta pronta, com os 20 mais novos de cada rede, em vez dos vídeos: listá-los aqui os tiraria do teste cego."""
+    lista = ", ".join("'" + t.replace("'", "''") + "'" for t in termos)
+    colunas = "id, rede, canal, titulo, views, vezes, canal_n, idade_dias"
+    return (f"select {colunas} from (select {colunas}, row_number() over(partition by rede order by idade_dias is null, idade_dias) r "
+            f"from (select distinct v.* from achados join videos v on v.id=video where termo in ({lista}))) where r<=20 order by rede, r")
+
+
 def buscar(alvos, segundos=45, redes=("youtube", "tiktok"), pais="BR"):
     """Lê termos, canais e vídeos até o tempo acabar. Todo canal que aparece é lido inteiro, porque é ele que dá a régua.
 
@@ -148,7 +156,7 @@ def buscar(alvos, segundos=45, redes=("youtube", "tiktok"), pais="BR"):
     fim, db, erros, trava = time.time() + segundos, banco(), {}, threading.Lock()
     lidos_ha_pouco = {a for a, em in db.execute("select alvo, em from leitura") if time.time() - em < 3 * 3600}
     donos = dict(db.execute("select id, autor from video where plataforma='youtube' and autor is not null"))
-    vistos, sobra, reserva, tamanhos, bloqueadas = set(), [], set(), {}, set()
+    vistos, sobra, reserva, tamanhos, bloqueadas, achou = set(), [], set(), {}, set(), {}
 
     def falhou(tipo, motivo):
         with trava:
@@ -171,6 +179,8 @@ def buscar(alvos, segundos=45, redes=("youtube", "tiktok"), pais="BR"):
         with trava:
             salvar(db, videos, termo)
             vistos.update(v["id"] for v in videos)
+            if termo:
+                achou.setdefault(termo, set()).update(v["id"] for v in videos)
 
     def em_paralelo(rede_de, fn, itens, rotulo):
         def um(item):
@@ -243,7 +253,7 @@ def buscar(alvos, segundos=45, redes=("youtube", "tiktok"), pais="BR"):
                 db.commit()
             lidos.update({a: f"{rede}:{nome}" for a, tipo, e in pedidos if tipo == "canal" and e == (rede, nome)})
     db.close()
-    return {"videos_lidos": len(vistos), "canais": len(canais), "nao_lidos": len(sobra), "exemplos_do_que_faltou": sobra[:5],
+    return {**({"achou_por_tema": {t: len(ids) for t, ids in achou.items()}, "ver_com_sql": consulta_dos_temas(achou)} if achou else {}), "videos_lidos": len(vistos), "canais": len(canais), "nao_lidos": len(sobra), "exemplos_do_que_faltou": sobra[:5],
             "hashtags_tiktok_views": tamanhos, "leitura_de_reserva": sorted(reserva), "bloqueadas": sorted(bloqueadas), "lidos": lidos, "erros": erros}
 
 
