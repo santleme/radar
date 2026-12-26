@@ -366,6 +366,14 @@ class Estudio(unittest.TestCase):
         args = h.call_args.args
         self.assertLess(args[args.index("--end") + 1], 11.9 - 1 / estudio.FPS)
 
+    def test_titulo_pode_descer_sem_cair_no_texto(self):
+        cenas = {"cenas": [{"video": "x.mp4", "ate": 5, "texto": "oi"}], "titulo": "um titulo"}
+        plano = self.planejar({**cenas, "titulo_y": 700})
+        self.assertIn(f'top="{700 / estudio.A:.4%}"', estudio.documento(plano)[0])
+        for y, motivo in ((1200, "sobre o texto"), (1900, "vai de 0")):
+            with self.assertRaisesRegex(estudio.Erro, motivo):
+                self.planejar({**cenas, "titulo_y": y})
+
     def test_mostra_o_ritmo_da_leitura(self):
         p = self.planejar({"cenas": [{"video": "x.mp4", "ate": 5}, {"video": "x.mp4", "ate": 1, "texto": "dez letras"}]})
         f = estudio.fatos(p)

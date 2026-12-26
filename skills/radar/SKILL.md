@@ -62,7 +62,7 @@ Quando pedirem um vídeo novo, e não só uma pesquisa, o trabalho vai até o fi
     "cenas": [ {"video": "../../meus-videos/x.mp4", "de": 0, "ate": 2.6},
                {"video": "../../meus-videos/y.mp4", "de": 0, "ate": 3, "texto": "o goleiro se machucou", "pb": true} ] } } }
 ```
-Opcionais: `titulo`, `titulo_ate` (sem ele, até o fim), `topo` (imagem no lugar do título), `som` (áudio nosso ou livre) e, por cena,
+Opcionais: `titulo`, `titulo_ate` (sem ele, até o fim), `titulo_y` (altura do topo do título, em pixels de 1920; o padrão é 170, e serve para tirá-lo de cima de um rosto), `topo` (imagem no lugar do título), `som` (áudio nosso ou livre) e, por cena,
 `texto`, `pb`, `zoom`. `criar <nome> --plano` escreve o `documento` em SVML do hypit. Copie para
 `producoes/<nome>/`, mude o que quiser e aponte com `"svml": "a.svml"` (e `"svs"` para o `look.svs`).
 Renderizar é local e leva menos de um minuto: veja se o texto cobre um rosto.

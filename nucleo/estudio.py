@@ -91,6 +91,14 @@ def planejar(pasta, versao):
         textos.insert(0, {"area": "titulo", "texto": versao["titulo"], "inicio": 0, "quadros": fim})
     for t in textos:
         topo, base = AREAS[t["area"]]
+        if t["area"] == "titulo" and "titulo_y" in versao:  # o lugar padrão pode cair em cima de um rosto
+            topo, base = versao["titulo_y"], versao["titulo_y"] + base - topo
+            if not 0 <= topo <= A - (base - topo):
+                raise Erro(f"titulo_y vai de 0 a {A - (base - topo)}")
+            baixo, alto = AREAS["texto"]
+            if topo < alto and base > baixo and any(o["area"] == "texto" and o["inicio"] < t["quadros"] for o in textos):
+                raise Erro(f"titulo_y {topo} põe o título sobre o texto das cenas, que fica de {baixo} a {alto}")
+        t["y"] = topo
         t["linhas"] = quebrar(t["texto"], 26 if t["area"] == "titulo" else 20)
         t["tamanho"] = tamanho(t["linhas"], base - topo)
         if t["tamanho"] < 48:
@@ -101,7 +109,7 @@ def planejar(pasta, versao):
 def fatos(plano):
     """O que a pessoa vai ver, em números, para o agente julgar."""
     return {"duracao": round(plano["total"] / FPS, 2), "cenas": [{"entra": round(c["inicio"] / FPS, 2), "video": c["arq"].name, "tamanho_original": c["tamanho"], "tem_audio": c["audio"]} for c in plano["cenas"]],
-            "textos": [{"linhas": t["linhas"], "entra": round(t["inicio"] / FPS, 2), "segundos": round(t["quadros"] / FPS, 2),
+            "textos": [{"linhas": t["linhas"], "y": t["y"], "entra": round(t["inicio"] / FPS, 2), "segundos": round(t["quadros"] / FPS, 2),
                         "letras_por_segundo": round(largura(t["texto"]) / (t["quadros"] / FPS), 1)} for t in plano["textos"]]}
 
 
@@ -156,7 +164,7 @@ def documento(plano, topo=None):
     else:
         extras = ""
     for i, t in enumerate(plano["textos"]):
-        topo_px, base_px = AREAS[t["area"]]
+        topo_px, base_px = t["y"], t["y"] + AREAS[t["area"]][1] - AREAS[t["area"]][0]
         janelas.append(f'<time:Window id="t{i}" from="start+{t["inicio"]}f" for="{t["quadros"]}f"/>')
         titulo = t["area"] == "titulo"
         caixa, letra = ("#FFFFFF", "#111111") if titulo else ("#111111", "#FFFFFF")
