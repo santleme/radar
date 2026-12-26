@@ -23,6 +23,9 @@ Achado em um grupo de criadores e conferido em outro que o Radar nunca tinha lid
 - **Em canal de comida, receita vai melhor que o resto do canal, e anúncio vai pior.** 161 canais do TikTok. No grupo que ficou guardado para conferir
   (41 canais): receita 0,615 (0,563 a 0,668, 35 canais) e anúncio 0,225 (0,127 a 0,337, 17 canais). Legendas curtas explicam parte da vantagem da receita. Entre
   receitas, doce, carne, "fácil" e duração não separam: 0,501 (0,482 a 0,519). Só a legenda foi lida. Ver `experimentos/receita_grupo_d.py`.
+- **Em uma hora de medição, curtida, comentário, envio e salvamento não dizem quem vai crescer.** TikTok, vídeos de 2 a 72 h, duas leituras com 1,1 h entre
+  elas. Idade e velocidade acertam 0,766 (0,700 a 0,824) em 65 criadores e 0,807 (0,734 a 0,874) em 70 novos; com as reações, 0,740 e 0,787.
+  Quase todo o acerto é a idade: vídeo novo cresce mais em proporção. Isto mede a hora seguinte, não onde o vídeo chega.
 - **Taxa de curtida, comentário, envio ou salvamento no TikTok não diz como o vídeo vai no YouTube** quando as views são parecidas (571 pares).
 - **Duração não separa** (0,501 e 0,518).
 
@@ -66,7 +69,7 @@ Os clipes em `meus-videos/futswap/` vêm do site do FutSwap: 15 cenas de 5 s, 48
 Mostram escudos e marcas de terceiros.
 
 ## Ideias sem teste
-- As primeiras horas de um vídeo, e as reações nelas, dizem quem vai crescer? A primeira medida sai de `experimentos/algoritmo/primeiras_horas.py`.
+- O começo do vídeo diz onde ele chega em uma semana? O pulso guarda as leituras; falta tempo para responder.
 - Postar em uma rede, esperar um dia e só então decidir a outra.
 - Dizer o preço na receita ("sobremesa de R$ 20"): 0,618 (0,530 a 0,706) em 15 canais, mas foi uma entre 16 características olhadas.
 - Falas e o que o mundo está buscando na hora do post, como colunas de um previsor.

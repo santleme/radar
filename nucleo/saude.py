@@ -114,7 +114,7 @@ def atualizar():
 
     try:
         uv("lock", "--upgrade-package", "yt-dlp")
-        uv("sync")
+        uv("sync", "--inexact")
     except subprocess.SubprocessError:  # uma troca pela metade deixaria o Radar sem abrir
         shutil.copy(copia, trava)
         raise
@@ -122,5 +122,5 @@ def atualizar():
     piorou = sorted(antes - {r["fonte"] for r in depois if r["estado"] == "ok"})
     if piorou:
         shutil.copy(copia, trava)
-        uv("sync")
+        uv("sync", "--inexact")
     return {"mudou": copia.read_bytes() != trava.read_bytes(), "desfeito_porque_piorou": piorou, "fontes": exame() if piorou else depois}

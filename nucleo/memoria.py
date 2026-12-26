@@ -154,10 +154,21 @@ def marcar_vistos(ids):
     db.commit()
 
 
-def consultar(sql):
-    cur = aberta().execute(sql)
+def consultar(sql, mem=None):
+    cur = (mem or aberta()).execute(sql)
     nomes = [c[0] for c in cur.description or []]
     return [dict(zip(nomes, l)) for l in cur]
+
+
+def indice(texto):
+    """Títulos, parágrafos e itens do SABER.md. De um item que abre em negrito fica só o negrito; o resto se lê no arquivo."""
+    itens = []
+    for linha in texto.splitlines():
+        if itens and linha.startswith("  "):
+            itens[-1] += " " + linha.strip()
+        elif linha.strip():
+            itens.append(linha)
+    return [re.sub(r"^- \*\*(.+?)\*\*.*", r"- \1", i) for i in itens]
 
 
 EXEMPLOS = {
@@ -187,20 +198,19 @@ def resumo():
     mem = aberta()
 
     def linhas(sql):
-        cur = mem.execute(sql)
-        return [dict(zip([c[0] for c in cur.description], l)) for l in cur]
+        return consultar(sql, mem)
 
     return {
         "raiz": str(RAIZ),
-        "saber": [l for l in SABER.read_text().splitlines() if l.strip()] if SABER.exists() else None,
+        "saber (só as afirmações; números e ressalvas em SABER.md)": indice(SABER.read_text()) if SABER.exists() else None,
         "apostas_abertas": linhas("select aposta, afirma, chance, modelo, coalesce(datetime(vence,'unixepoch','localtime'),'conta a partir do post') vence, vence<strftime('%s','now')+0 ja_da_para_medir from apostas where aconteceu is null and not anulada order by vence"),
         "producoes": [{"producao": f.parent.name, "hook": (r := json.loads(f.read_text())).get("hook"), "versoes": list(r["versoes"]), "prontas": sorted(m.stem for m in f.parent.glob("*.mp4"))}
                       for f in sorted(PRODUCOES.glob("*/roteiro.json"))],
         "nossos_clipes": sorted(str(f.relative_to(RAIZ)) for f in (RAIZ / "meus-videos").rglob("*.*") if f.name != ".gitkeep"),
         "redes": linhas("select rede, count(*) videos, count(distinct canal) canais, round(min(medido_ha_h),1) ultima_medicao_ha_h, sum(medidas>1) medidos_mais_de_uma_vez from videos group by rede"),
-        "buscas_feitas": linhas("select termo, count(*) videos, round((strftime('%s','now')-max(em))/3600.0,1) ha_h from achados where em>0 group by termo order by max(em) desc limit 40"),
-        "folhas": [{"folha": n, "pergunta": f["pergunta"], "videos": len(f["videos"]), "pontaria": f.get("pontaria"), "conclusao": f.get("conclusao")} for n, f in folhas().items()],
+        "buscas_feitas [termo, videos, ha_h]": [list(l.values()) for l in linhas("select termo, count(*), round((strftime('%s','now')-max(em))/3600.0,1) from achados where em>0 group by termo order by max(em) desc limit 40")],
+        "folhas": [{"folha": n, "pergunta": f["pergunta"], "videos": len(f["videos"]), "pontaria": f.get("pontaria")} for n, f in folhas().items()],
         "campos_ja_anotados": linhas("select campo, count(distinct valor) valores, count(distinct video) videos from notas group by campo order by videos desc"),
         "posts_nossos": linhas(SQL_POSTS),
-        "tabelas": ESQUEMA, "exemplos": EXEMPLOS,
+        "tabelas": ESQUEMA, "exemplos_de_sql": list(EXEMPLOS),
     }

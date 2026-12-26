@@ -1,26 +1,39 @@
 """Baixa um vídeo e prepara o que o agente precisa ver e ler."""
-import json, os, subprocess
+import importlib.util, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 
-from .base import RAIZ, REFS, gravar, hypit
+from .base import RAIZ, REFS, gravar, hypit, travado
 from . import memoria
 from .coleta import YTDLP, detalhe
 
 
+def instalar_voz():
+    with travado("voz"):
+        if importlib.util.find_spec("faster_whisper"):
+            return
+        print("instalando a transcrição, só na primeira vez", file=sys.stderr, flush=True)
+        r = subprocess.run(["uv", "sync", "--inexact", "--extra", "voz", "--project", str(RAIZ)], capture_output=True, text=True, timeout=900)
+        if r.returncode:
+            raise RuntimeError(f"instalação da transcrição: {r.stderr.strip()[-500:]}")
+        importlib.invalidate_caches()
+
+
 @cache
 def ouvido():
+    instalar_voz()
     from faster_whisper import WhisperModel
     return WhisperModel(os.environ.get("RADAR_WHISPER", "small"), device="cpu", compute_type="int8", num_workers=3)
 
 
 def transcrever(mp4, destino, idioma):
     """Whisper local em CPU, gravado no formato que o hypit lê."""
-    import numpy as np
+    modelo = ouvido()
+    import numpy as np  # vem junto com a transcrição
     # O ffmpeg decodifica porque o leitor embutido do faster-whisper quebra com versões novas do PyAV.
     pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(mp4), "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
                          capture_output=True, check=True, timeout=120).stdout
-    segs, info = ouvido().transcribe(np.frombuffer(pcm, np.float32), language=idioma, word_timestamps=True, vad_filter=True)
+    segs, info = modelo.transcribe(np.frombuffer(pcm, np.float32), language=idioma, word_timestamps=True, vad_filter=True)
     partes = [{"text": s.text.strip(), "start_seconds": round(s.start, 3), "end_seconds": round(s.end, 3),
                "words": [{"text": w.word.strip(), "start_seconds": round(w.start, 3), "end_seconds": round(max(w.end, w.start), 3)}
                          for w in s.words or []]} for s in segs]

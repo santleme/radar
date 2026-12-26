@@ -1,7 +1,9 @@
 # Radar
 Olhos, memória, mãos e placar para um agente que pesquisa e produz vídeo curto. Quem opera é um agente, de qualquer modelo.
 
-- Para usar, leia `skills/radar/SKILL.md` e rode `./radar memoria`.
+- Para que existe: fazer os nossos vídeos passarem do normal da nossa conta.
+- O que dá para fazer: ver o que está em alta, testar às cegas o que separa um estouro, desmontar um vídeo, renderizar versões com os nossos clipes, apostar e medir o resultado no mundo. `./radar` sozinho lista os comandos.
+- Para usar, rode `./radar memoria` e leia `skills/radar/SKILL.md`.
 - `radar.py` é a CLI. `nucleo/`: leitores (páginas), coleta (busca), memoria (SQL), folha (teste cego), prova (exame de previsor), mundo (posts e apostas),
   sozinho (agenda e turno sem pessoa),
   desmonte, estudio, saude.

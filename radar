@@ -1,14 +1,7 @@
 #!/bin/sh
-# Instala o que faltar na primeira execução e chama a CLI.
+# Confere os programas e chama a CLI. O uv instala o Python na primeira vez; o hypit se instala no primeiro comando de vídeo.
 dir=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 for p in uv node npm ffmpeg; do
   command -v "$p" >/dev/null || { echo "falta instalar: $p" >&2; exit 1; }
 done
-# A marca só existe se os dois passos terminaram; atualizar o package-lock refaz a instalação.
-pronto="$dir/node_modules/.radar-pronto"
-if [ ! -e "$pronto" ] || [ "$dir/package-lock.json" -nt "$pronto" ]; then
-  (cd "$dir" && npm ci --no-audit --no-fund --loglevel=error >&2 &&
-    node_modules/.bin/hypit programs prepare --runtime ./hypit.runtime.json --endpoint html.local >&2 &&
-    touch "$pronto") || exit 1
-fi
 exec uv run --quiet --project "$dir" python "$dir/radar.py" "$@"

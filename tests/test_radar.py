@@ -1,9 +1,12 @@
-import contextlib, http.client, io, json, shutil, sqlite3, subprocess, sys, tempfile, time, unittest, urllib.error
+import contextlib, http.client, io, json, os, re, shutil, sqlite3, subprocess, sys, tempfile, time, unittest, urllib.error
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import radar
 from nucleo import base, coleta, desmonte, estudio, folha, leitores, memoria, mundo, prova, saude, sozinho
+
+if os.access("/dev/shm", os.W_OK):  # temporários em RAM: em disco, o fsync do SQLite era quase todo o tempo da suíte
+    tempfile.tempdir = "/dev/shm"
 
 
 def v(id, views, canal="ana", dias=1, titulo="oi"):
@@ -54,6 +57,10 @@ class Memoria(ComMemoria):
         self.guardar(v("a", 1, titulo="x #natal"))
         for sql in memoria.EXEMPLOS.values():
             memoria.consultar(sql)
+
+    def test_indice_do_saber_guarda_a_afirmacao_e_o_que_nao_tem_negrito(self):
+        texto = "# T\n\n- **Vale isto.** porque 0,6\n  e mais\n  - detalhe\n- sem negrito\n  que continua\nparágrafo"
+        self.assertEqual(memoria.indice(texto), ["# T", "- Vale isto.", "- sem negrito que continua", "parágrafo"])
 
     def test_data_exata_substitui_a_estimada(self):
         self.guardar(v("a", 1, dias=365))
@@ -291,6 +298,26 @@ class Leitores(unittest.TestCase):
 
 
 class Base(unittest.TestCase):
+    def test_hypit_instala_uma_vez_e_de_novo_quando_a_trava_muda(self):
+        with tempfile.TemporaryDirectory() as d:
+            d, passos = Path(d), []
+            (d / "node_modules").mkdir()
+            (d / "package-lock.json").touch()
+
+            def roda(cmd, **_):
+                passos.append(cmd[0])
+                return subprocess.CompletedProcess(cmd, len(passos) == 1, "", "sem rede")
+            with patch.object(base, "RAIZ", d), patch.object(base, "DADOS", d), patch.object(base.subprocess, "run", roda), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaisesRegex(RuntimeError, "sem rede"):
+                    base.instalar_hypit()
+                base.instalar_hypit()  # a falha não deixou marca
+                base.instalar_hypit()
+                self.assertEqual(len(passos), 3)
+                depois = (d / "node_modules/.radar-pronto").stat().st_mtime + 10
+                os.utime(d / "package-lock.json", (depois, depois))
+                base.instalar_hypit()
+                self.assertEqual(len(passos), 5)
+
     def test_grava_em_projeto_recem_clonado(self):
         with tempfile.TemporaryDirectory() as d:
             base.gravar(Path(d) / "dados/x.json", [1])
@@ -422,6 +449,15 @@ class LinhaDeComando(unittest.TestCase):
         falha = subprocess.CalledProcessError(2, ["uv"], stderr=b"sem espaco em disco")
         with patch.object(radar.saude, "atualizar", side_effect=falha):
             self.assertIn("sem espaco em disco", self.rodar("saude", "--atualizar")[0])
+
+    def test_sem_comando_mostra_tudo_o_que_da_para_fazer(self):
+        codigo, saida = self.rodar()
+        ajuda = self.rodar("--help")[1]
+        comandos = ajuda[ajuda.index("{") + 1:ajuda.index("}")].split(",")
+        cartao = " ".join(v for c, v in json.loads(saida).items() if c != "nunca")
+        self.assertEqual(codigo, 0)
+        self.assertEqual([c for c in comandos if c != "memoria" and not re.search(rf"\b{c}\b", cartao)], [])
+        self.assertIn("memoria", cartao)
 
     def test_codigo_de_saida(self):
         for estado, codigo in (("ok", 0), ("quebrado", 1)):

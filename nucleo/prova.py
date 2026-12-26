@@ -133,4 +133,4 @@ def provar(nome, sql=None, pacotes=(), capas=False, segundos=300):
 
 
 def provas():
-    return [{"prova": f.stem, "tentativas": len(d["tentativas"]), "ultima": d["tentativas"][-1]} for f in sorted(PROVAS.glob("*.json")) if (d := ler(f, {})).get("tentativas")]
+    return [{"prova": f.stem, "tentativas": len(d["tentativas"]), **{c: d["tentativas"][-1][c] for c in ("acerto", "faixa_95", "canais")}} for f in sorted(PROVAS.glob("*.json")) if (d := ler(f, {})).get("tentativas")]

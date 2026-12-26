@@ -7,7 +7,8 @@ Cada modelo faz previsões que o mundo confere, e `./radar memoria` mostra quant
 
 ## Instalar
 Precisa de `git`, `uv`, `node` e `ffmpeg`. Usado até agora só no WSL (Ubuntu no Windows). O resto se instala sozinho, inclusive o Python: na primeira execução, as
-bibliotecas; na primeira transcrição, um modelo de voz de uns 460 MB. `RADAR_WHISPER=tiny` troca por um menor.
+bibliotecas; no primeiro comando de vídeo, o hypit; na primeira transcrição, a
+biblioteca de voz (uns 300 MB) e um modelo de uns 460 MB. `RADAR_WHISPER=tiny` troca por um menor.
 
 ```sh
 git clone https://github.com/santleme/radar && cd radar && ./radar instalar

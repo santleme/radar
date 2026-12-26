@@ -10,8 +10,9 @@ description: Pesquisa vídeos curtos virais de qualquer tema (TikTok, YouTube Sh
 O Radar é olhos nas redes, memória entre sessões, mãos para montar vídeo e um placar que o mundo preenche. Ele não opina: o que é
 bom, que corte usar e quando parar são decisões suas.
 
-Rode `radar memoria` primeiro (`./radar` dentro da pasta do projeto): traz o que já se aprendeu, o que existe para usar e as
-tabelas. `radar <comando> --help` explica cada ação. Os caminhos partem da `raiz` que ela mostra.
+Rode `radar memoria` primeiro (`./radar` dentro da pasta do projeto): traz o que dá para fazer, o índice do que já se aprendeu,
+o que existe para usar e as tabelas. `radar sql` sem consulta traz exemplos prontos. `radar <comando> --help` explica cada ação.
+Os caminhos partem da `raiz` que ela mostra.
 
 ## Como o ambiente funciona
 - **Memória.** `buscar` e `dissect` só guardam; quem lê é `sql`. Cada canal encontrado é lido inteiro, e por isso `vezes`
@@ -30,7 +31,8 @@ tabelas. `radar <comando> --help` explica cada ação. Os caminhos partem da `ra
 - **Saída.** Código 0 deu certo; 1 falhou, com o motivo na saída ou em `erro:`.
 - **`--modelo`** em `anotar` e `apostar` é o seu nome. É como se vê se um modelo novo prevê melhor.
 - **`SABER.md`** é seu para reescrever: objetivo, conta, público e crenças com a folha ou aposta que as sustenta. Se a conta ou o
-  público faltarem e mudarem a resposta, pergunte à pessoa e registre lá.
+  público faltarem e mudarem a resposta, pergunte à pessoa e registre lá. `memoria` mostra só o negrito que abre cada item:
+  comece o item pela afirmação em negrito, e antes de se apoiar em uma leia os números e ressalvas no arquivo.
 
 ## O que os dados não mostram
 - **YouTube:** a página do canal não dá data, só a ordem, do mais novo ao mais velho. `buscar <id>` traz data exata, duração,

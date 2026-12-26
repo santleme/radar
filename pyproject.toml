@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Acha vídeos fora da curva e prepara a análise dos hooks"
 requires-python = ">=3.11,<3.14"
 # Sem o extra curl-cffi de propósito: o resolvedor DNS embutido nele falha em alguns WSL.
-dependencies = ["yt-dlp[default]>=2026.12.12", "faster-whisper>=1.1"]
+dependencies = ["yt-dlp[default]>=2026.12.12"]
+
+[project.optional-dependencies]
+voz = ["faster-whisper>=1.1"]  # uns 300 MB; instala na primeira transcrição
 
 [tool.uv]
 package = false
