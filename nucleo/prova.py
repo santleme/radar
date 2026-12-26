@@ -39,7 +39,7 @@ def na_caixa(py, caixa, cache, acao, segundos):
     if not shutil.which("bwrap"):
         raise RuntimeError("falta o bubblewrap, que isola o código do previsor (Debian e Ubuntu: apt install bubblewrap)")
     interprete = py / "bin/python"
-    pythons = {str(Path(p).parent.parent) for p in (os.path.realpath(interprete), os.readlink(interprete) if interprete.is_symlink() else interprete)} - {"/", "/usr"}
+    pythons = {str(Path(p).parent.parent) for p in (os.path.realpath(interprete), os.path.join(interprete.parent, os.readlink(interprete)) if interprete.is_symlink() else interprete)} - {"/", "/usr"}
     monta = [x for p in ("/usr", "/lib", "/lib64", "/bin", "/etc/ssl", "/etc/nsswitch.conf", "/etc/hosts") if os.path.exists(p) for x in ("--ro-bind", p, p)]
     monta += [x for p in sorted(pythons | {str(py)}) for x in ("--ro-bind", p, p)]
     if acao == "preparar":
