@@ -360,6 +360,12 @@ class Estudio(unittest.TestCase):
         with self.assertRaisesRegex(estudio.Erro, "fora do vídeo"):
             self.planejar({"cenas": [{"video": "x.mp4", "de": 0, "ate": 11}]})
 
+    def test_nao_pede_quadro_depois_do_fim_do_video(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(estudio, "DADOS", Path(d)), patch.object(estudio, "sonda", return_value={"dur": 11.9, "l": 1, "a": 1, "audio": False}), patch.object(estudio, "hypit") as h:
+            estudio.ampliar(Path(d) / "x.mp4", 0, None, 0.99)
+        args = h.call_args.args
+        self.assertLess(args[args.index("--end") + 1], 11.9 - 1 / estudio.FPS)
+
     def test_mostra_o_ritmo_da_leitura(self):
         p = self.planejar({"cenas": [{"video": "x.mp4", "ate": 5}, {"video": "x.mp4", "ate": 1, "texto": "dez letras"}]})
         f = estudio.fatos(p)

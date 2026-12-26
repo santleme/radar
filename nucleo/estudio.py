@@ -6,7 +6,7 @@ import hashlib, json, re, subprocess, unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from xml.sax.saxutils import escape
 
-from .base import DADOS, FALHAS, PRODUCOES, RAIZ, hypit
+from .base import DADOS, FALHAS, PRODUCOES, RAIZ, fim_dos_quadros, hypit
 
 L, A, FPS = 1080, 1920, 30
 # Áreas livres dos botões do TikTok, Reels e Shorts: (topo, base) em pixels.
@@ -242,6 +242,8 @@ def escrever(pasta, nome, versao, plano):
 
 def renderizar(pasta, nome, versao):
     plano = planejar(pasta, versao)
+    for antigo in (pasta / f"{nome}.mp4", pasta / f"{nome}.jpg"):  # se este render falhar, o anterior não pode passar por ele
+        antigo.unlink(missing_ok=True)
     trab = escrever(pasta, nome, versao, plano)
     cortar(plano, pasta, versao, trab / "corpo.mp4")
     run = trab / "video.svrun"
@@ -259,8 +261,7 @@ def renderizar(pasta, nome, versao):
     if (feito["l"], feito["a"]) != (L, A) or abs(feito["dur"] - plano["total"] / FPS) > 0.1:
         raise Erro(f"o arquivo saiu {feito['l']}x{feito['a']} com {feito['dur']:.2f} s, diferente do roteiro")
     folha = pasta / f"{nome}.jpg"
-    folha.unlink(missing_ok=True)
-    hypit("media", "tile", novo, "--start", 0, "--end", feito["dur"], "--every", max(0.5, round(feito["dur"] / 12, 2)), "--columns", 6, "--to", folha)
+    hypit("media", "tile", novo, "--start", 0, "--end", fim_dos_quadros(feito["dur"]), "--every", max(0.5, round(feito["dur"] / 12, 2)), "--columns", 6, "--to", folha)
     final = pasta / f"{nome}.mp4"
     novo.replace(final)
     return {"arquivo": str(final.relative_to(RAIZ)), "quadros": str(folha.relative_to(RAIZ)),
@@ -308,7 +309,7 @@ def ampliar(video, de, ate, cada):
     ate = min(ate or info["dur"], info["dur"])
     imagem.parent.mkdir(parents=True, exist_ok=True)
     imagem.unlink(missing_ok=True)
-    hypit("media", "tile", video, "--start", de, "--end", ate, "--every", cada or max(0.1, round((ate - de) / 18, 2)), "--columns", 6, "--to", imagem)
+    hypit("media", "tile", video, "--start", de, "--end", min(ate, fim_dos_quadros(info["dur"])), "--every", cada or max(0.1, round((ate - de) / 18, 2)), "--columns", 6, "--to", imagem)
     return {"ver": [str(imagem)], "duracao": round(info["dur"], 2)}
 
 

@@ -66,6 +66,11 @@ def instalar_hypit():
         pronto.touch()
 
 
+def fim_dos_quadros(duracao):
+    """Até onde pedir quadros ao hypit: o último começa antes do fim do arquivo, e pedir além dele falha."""
+    return round(max(0, duracao - 0.1), 3)
+
+
 def hypit(*args, timeout=300):
     instalar_hypit()
     exe = RAIZ / "node_modules/.bin/hypit"

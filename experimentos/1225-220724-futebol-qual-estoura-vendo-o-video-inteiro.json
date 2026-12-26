@@ -1,0 +1,351 @@
+{
+  "pergunta": "futebol: qual estoura, vendo o video inteiro",
+  "sql": "with c as (select distinct rede, canal from achados join videos v on v.id=video where termo in ('futebol humor','torcedor','pov futebol','réveillon futebol','retrospectiva futebol')),\nbase as (select v.* from videos v join c using(rede, canal) where canal_n>12 and canal_mediana>1000 and duracao is not null and duracao<=40 or rede='youtube' and ordem between 3 and 40 and canal_n>12 and canal_mediana>1000 and (rede,canal) in (select rede,canal from c)),\ne as (select * from (select *, row_number() over(partition by rede, canal order by vezes desc) r from base) where r=1 and vezes>5 order by random() limit 8),\np as (select v.id, row_number() over(partition by v.rede, v.canal order by abs(coalesce(v.ordem,0)-coalesce(e.ordem,0)) , abs(coalesce(v.idade_dias,0)-coalesce(e.idade_dias,0))) r from base v join e on e.canal=v.canal and e.rede=v.rede and e.id<>v.id where v.vezes between 0.5 and 2)\nselect id, 'estouro' grupo from e union all select id, 'comum' from p where r=1\n",
+  "em": "2026-12-25 22:07",
+  "inteiro": true,
+  "videos": [
+    {
+      "n": 1,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:0NMLVobahn0",
+      "rede": "youtube",
+      "canal": "nPOV_football",
+      "url": "https://www.youtube.com/shorts/0NMLVobahn0",
+      "titulo": "POV: some more random clips #football #pov #povfootball #futsal #soccer",
+      "views": 7600,
+      "vezes": 5.43,
+      "canal_n": 43,
+      "idade_dias": null,
+      "ordem": 32,
+      "notas": {
+        "palpite": "comum",
+        "texto_fixo": false,
+        "pov": true,
+        "abre_com": "jogo em primeira pessoa"
+      }
+    },
+    {
+      "n": 2,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:uLrXBPo3YfQ",
+      "rede": "youtube",
+      "canal": "dallas_gabriel",
+      "url": "https://www.youtube.com/shorts/uLrXBPo3YfQ",
+      "titulo": "Gatos se assustando 😹 #animais #gatos #humor",
+      "views": 33000,
+      "vezes": 1.32,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 29,
+      "notas": {
+        "palpite": "estouro",
+        "texto_fixo": true,
+        "pov": false,
+        "abre_com": "cacto de brinquedo"
+      }
+    },
+    {
+      "n": 3,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:Z8mC7LuAnZ0",
+      "rede": "youtube",
+      "canal": "dallas_gabriel",
+      "url": "https://www.youtube.com/shorts/Z8mC7LuAnZ0",
+      "titulo": "Mais gatos engraçados 😺#gatos #pet #humor",
+      "views": 4300000,
+      "vezes": 172.0,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 30,
+      "notas": {
+        "palpite": "comum",
+        "texto_fixo": false,
+        "pov": false,
+        "abre_com": "gato no fogão"
+      }
+    },
+    {
+      "n": 4,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:aX6bcYO2xY4",
+      "rede": "youtube",
+      "canal": "dusanfc",
+      "url": "https://www.youtube.com/shorts/aX6bcYO2xY4",
+      "titulo": "POV: YOU ARE PLAYING IN EL CLASICO 2",
+      "views": 137000,
+      "vezes": 1.21,
+      "canal_n": 37,
+      "idade_dias": null,
+      "ordem": 14,
+      "notas": {
+        "palpite": "comum",
+        "texto_fixo": true,
+        "pov": true,
+        "abre_com": "craques no clássico"
+      }
+    },
+    {
+      "n": 5,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:d4mz3PQsTy4",
+      "rede": "youtube",
+      "canal": "nPOV_football",
+      "url": "https://www.youtube.com/shorts/d4mz3PQsTy4",
+      "titulo": "POV: It’s Not Your Day. #football #pov #povfootball #futsal #soccer",
+      "views": 1500,
+      "vezes": 1.07,
+      "canal_n": 43,
+      "idade_dias": null,
+      "ordem": 31,
+      "notas": {
+        "palpite": "estouro",
+        "texto_fixo": false,
+        "pov": true,
+        "abre_com": "goleiro em primeira pessoa"
+      }
+    },
+    {
+      "n": 6,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:hT4IiwfaxUk",
+      "rede": "youtube",
+      "canal": "Kmargool",
+      "url": "https://www.youtube.com/shorts/hT4IiwfaxUk",
+      "titulo": "Espanha x Argentina 🤣🤣 #argentina #espanha #copadomundo #futebol #engraçado",
+      "views": 4099999,
+      "vezes": 1.78,
+      "canal_n": 45,
+      "idade_dias": null,
+      "ordem": 15,
+      "notas": {
+        "palpite": "comum",
+        "texto_fixo": true,
+        "pov": false,
+        "abre_com": "rosto de jogador com placar"
+      }
+    },
+    {
+      "n": 7,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "tiktok:7720730435206008071",
+      "rede": "tiktok",
+      "canal": "90minbrasil",
+      "url": "https://www.tiktok.com/@90minbrasil/video/7720730435206008071",
+      "titulo": "Muito carinho no time, hein!? 🤣 #palmeiras #brasileirao #meme #memesfutebol #futebolmemes #football #footballfunny #memes",
+      "views": 38200,
+      "vezes": 0.86,
+      "canal_n": 31,
+      "idade_dias": 0.29,
+      "ordem": null,
+      "notas": {
+        "palpite": "comum",
+        "texto_fixo": true,
+        "pov": false,
+        "abre_com": "jogador em cartão de notícia"
+      }
+    },
+    {
+      "n": 8,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:gXj_f9ZOypI",
+      "rede": "youtube",
+      "canal": "comentandofutebollmp",
+      "url": "https://www.youtube.com/shorts/gXj_f9ZOypI",
+      "titulo": "As expulsões mais ridículas da história, a última vai te emocionar",
+      "views": 34000,
+      "vezes": 1.17,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 17,
+      "notas": {
+        "palpite": "comum",
+        "texto_fixo": false,
+        "pov": false,
+        "abre_com": "goleiro com círculo"
+      }
+    },
+    {
+      "n": 9,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:UsLl-5Guhpo",
+      "rede": "youtube",
+      "canal": "Kmargool",
+      "url": "https://www.youtube.com/shorts/UsLl-5Guhpo",
+      "titulo": "Brasil x Japão 😳😳 #brasil #engraçado #japão #endrick #viniciusjr  #copadomundo",
+      "views": 22000000,
+      "vezes": 9.57,
+      "canal_n": 45,
+      "idade_dias": null,
+      "ordem": 16,
+      "notas": {
+        "palpite": "estouro",
+        "texto_fixo": true,
+        "pov": false,
+        "abre_com": "técnico abraçando jogador"
+      }
+    },
+    {
+      "n": 10,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "tiktok:7720724583183027508",
+      "rede": "tiktok",
+      "canal": "90minbrasil",
+      "url": "https://www.tiktok.com/@90minbrasil/video/7720724583183027508",
+      "titulo": "Confundiu até o adm aqui 🤣! #messi #intermiami #footballskills #mls #meme #memesfutebol #futebolmemes #football #footballfunny #memes",
+      "views": 2400000,
+      "vezes": 62.83,
+      "canal_n": 31,
+      "idade_dias": 2.25,
+      "ordem": null,
+      "notas": {
+        "palpite": "estouro",
+        "texto_fixo": true,
+        "pov": false,
+        "abre_com": "lance em cartão de notícia"
+      }
+    },
+    {
+      "n": 11,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:oh_f_i2sNz0",
+      "rede": "youtube",
+      "canal": "Batt-Tube",
+      "url": "https://www.youtube.com/shorts/oh_f_i2sNz0",
+      "titulo": "POV: Seu Atrapalhante de Pedreiro Chegou 😂🔨#shorts",
+      "views": 9800000,
+      "vezes": 239.02,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 9,
+      "notas": {
+        "palpite": "estouro",
+        "texto_fixo": true,
+        "pov": true,
+        "abre_com": "obra com tijolo"
+      }
+    },
+    {
+      "n": 12,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:aWHX5Awe_TI",
+      "rede": "youtube",
+      "canal": "dusanfc",
+      "url": "https://www.youtube.com/shorts/aWHX5Awe_TI",
+      "titulo": "POV: YOU ARE NEYMAR",
+      "views": 23000000,
+      "vezes": 203.54,
+      "canal_n": 37,
+      "idade_dias": 90.0,
+      "ordem": 13,
+      "notas": {
+        "palpite": "estouro",
+        "texto_fixo": true,
+        "pov": true,
+        "abre_com": "drible em primeira pessoa"
+      }
+    },
+    {
+      "n": 13,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:b7gdHRqXQkg",
+      "rede": "youtube",
+      "canal": "Batt-Tube",
+      "url": "https://www.youtube.com/shorts/b7gdHRqXQkg",
+      "titulo": "POV: Gatos 😂🐱#shorts",
+      "views": 43000,
+      "vezes": 1.05,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 8,
+      "notas": {
+        "palpite": "comum",
+        "texto_fixo": true,
+        "pov": true,
+        "abre_com": "gato"
+      }
+    },
+    {
+      "n": 14,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:vE5OEV1Wuak",
+      "rede": "youtube",
+      "canal": "dualanreact",
+      "url": "https://www.youtube.com/shorts/vE5OEV1Wuak",
+      "titulo": "JOGOU O BARRO SE COLAR COLOU KKKKK #humor #react #funny #comedia",
+      "views": 17000,
+      "vezes": 11.72,
+      "canal_n": 36,
+      "idade_dias": null,
+      "ordem": 8,
+      "notas": {
+        "palpite": "estouro",
+        "texto_fixo": true,
+        "pov": false,
+        "abre_com": "react de briga em festa"
+      }
+    },
+    {
+      "n": 15,
+      "grupo": "comum",
+      "ja_visto": false,
+      "id": "youtube:wac7yARFhpQ",
+      "rede": "youtube",
+      "canal": "dualanreact",
+      "url": "https://www.youtube.com/shorts/wac7yARFhpQ",
+      "titulo": "HOUVE ABUSO DE AUTORIDADE ?",
+      "views": 1200,
+      "vezes": 0.77,
+      "canal_n": 36,
+      "idade_dias": null,
+      "ordem": 7,
+      "notas": {
+        "palpite": "comum",
+        "texto_fixo": true,
+        "pov": false,
+        "abre_com": "react de blitz"
+      }
+    },
+    {
+      "n": 16,
+      "grupo": "estouro",
+      "ja_visto": false,
+      "id": "youtube:wuG_nRLAngg",
+      "rede": "youtube",
+      "canal": "comentandofutebollmp",
+      "url": "https://www.youtube.com/shorts/wuG_nRLAngg",
+      "titulo": "COMO ERA JOGAR BOLA NOS ANOS 70?",
+      "views": 639000,
+      "vezes": 22.03,
+      "canal_n": 47,
+      "idade_dias": null,
+      "ordem": 16,
+      "notas": {
+        "palpite": "estouro",
+        "texto_fixo": false,
+        "pov": false,
+        "abre_com": "homem com roupa antiga"
+      }
+    }
+  ],
+  "modelo": "claude-sonnet-5-6",
+  "pontaria": {
+    "acertos": 12,
+    "de": 16,
+    "acaso": 8.0
+  },
+  "conclusao": "Futebol, vídeo inteiro: 12 de 16 às cegas (6 de 8 pares). Poucos pares; repetir antes de confiar."
+}

@@ -1,0 +1,107 @@
+{
+  "hook": "mesmas-cenas-dois-ganchos",
+  "versoes": {
+    "a": {
+      "titulo": "Quem vai sofrer menos em 2027? 🤔",
+      "titulo_ate": 3.4,
+      "cenas": [
+        {
+          "video": "../../meus-videos/futswap/campeao.mp4",
+          "de": 2.2,
+          "ate": 3.9,
+          "texto": "Corinthians:\nesse ano é nosso",
+          "zoom": true
+        },
+        {
+          "video": "../../meus-videos/futswap/casa.mp4",
+          "de": 1.0,
+          "ate": 2.7,
+          "texto": "Palmeiras:\nrindo à toa"
+        },
+        {
+          "video": "../../meus-videos/futswap/bar.mp4",
+          "de": 1.2,
+          "ate": 2.9,
+          "texto": "Grêmio:\njá abriu a gelada"
+        },
+        {
+          "video": "../../meus-videos/futswap/gol.mp4",
+          "de": 0.3,
+          "ate": 2.0,
+          "texto": "Flamengo:\nquer tudo de novo",
+          "zoom": true
+        },
+        {
+          "video": "../../meus-videos/futswap/parabens.mp4",
+          "de": 1.4,
+          "ate": 3.1,
+          "texto": "Santos:\nconfia, vai"
+        },
+        {
+          "video": "../../meus-videos/futswap/contratacao.mp4",
+          "de": 0.8,
+          "ate": 2.5,
+          "texto": "São Paulo:\nchegou reforço",
+          "zoom": true
+        },
+        {
+          "video": "../../meus-videos/futswap/torcida-em-casa.mp4",
+          "de": 0.6,
+          "ate": 2.3,
+          "texto": "e o teu time?\ncomenta aí"
+        }
+      ]
+    },
+    "b": {
+      "titulo": "E se 2027 for o ano do seu time? 👀",
+      "titulo_ate": 3.4,
+      "cenas": [
+        {
+          "video": "../../meus-videos/futswap/campeao.mp4",
+          "de": 2.2,
+          "ate": 3.9,
+          "texto": "Corinthians:\nesse ano é nosso",
+          "zoom": true
+        },
+        {
+          "video": "../../meus-videos/futswap/casa.mp4",
+          "de": 1.0,
+          "ate": 2.7,
+          "texto": "Palmeiras:\nrindo à toa"
+        },
+        {
+          "video": "../../meus-videos/futswap/bar.mp4",
+          "de": 1.2,
+          "ate": 2.9,
+          "texto": "Grêmio:\njá abriu a gelada"
+        },
+        {
+          "video": "../../meus-videos/futswap/gol.mp4",
+          "de": 0.3,
+          "ate": 2.0,
+          "texto": "Flamengo:\nquer tudo de novo",
+          "zoom": true
+        },
+        {
+          "video": "../../meus-videos/futswap/parabens.mp4",
+          "de": 1.4,
+          "ate": 3.1,
+          "texto": "Santos:\nconfia, vai"
+        },
+        {
+          "video": "../../meus-videos/futswap/contratacao.mp4",
+          "de": 0.8,
+          "ate": 2.5,
+          "texto": "São Paulo:\nchegou reforço",
+          "zoom": true
+        },
+        {
+          "video": "../../meus-videos/futswap/torcida-em-casa.mp4",
+          "de": 0.6,
+          "ate": 2.3,
+          "texto": "e o teu time?\ncomenta aí"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "sql": "with c as (select distinct rede, canal from achados join videos v on v.id=video where termo in ('futebol humor','torcedor','pov futebol','réveillon futebol','retrospectiva futebol')) select v.id, coalesce(titulo,'') titulo, vezes alvo from videos v join c using(rede, canal) where vezes is not null and canal_n>12",
+  "pacotes": [],
+  "capas": false,
+  "tentativas": [
+    {
+      "em": "2026-12-25 22:14",
+      "acerto": 0.507,
+      "acaso": 0.5,
+      "faixa_95": [
+        0.502,
+        0.513
+      ],
+      "canais": 176,
+      "pares": 163878,
+      "videos": 7621,
+      "codigo": "a7eaa4dd",
+      "segundos": 0
+    }
+  ]
+}

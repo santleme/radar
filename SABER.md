@@ -28,6 +28,8 @@ Achado em um grupo de criadores e conferido em outro que o Radar nunca tinha lid
   Quase todo o acerto é a idade: vídeo novo cresce mais em proporção. Isto mede a hora seguinte, não onde o vídeo chega.
 - **Taxa de curtida, comentário, envio ou salvamento no TikTok não diz como o vídeo vai no YouTube** quando as views são parecidas (571 pares).
 - **Duração não separa** (0,501 e 0,518).
+- **Em canal de futebol, a forma do gancho na legenda não diz qual vídeo vai melhor.** 176 canais, 7.621 vídeos: ter "POV" acerta 0,507 (0,502 a 0,513),
+  pergunta 0,502 e abrir com "E se" 0,501. Só a legenda foi lida, não o texto na tela. Ver `provas/futebol_*.py`. Medido em 2026-12-25.
 
 ## Crenças
 - **Texto fixo que nomeia a situação não separa estouro de vídeo comum.** Somando duas folhas, estava em 10 de 35 estouros e em 11
@@ -41,6 +43,7 @@ Achado em um grupo de criadores e conferido em outro que o Radar nunca tinha lid
 - **O mesmo título postado de novo quase nunca repete o estouro.** De 28 pares do mesmo canal em que um passou de 4 vezes a mediana, o outro
   passou em 7; vídeos vizinhos sugeriam 4 (p = 0,08). Em 120 pares, a diferença entre as duas versões foi de 2,1 vezes, contra 2,3 entre
   vídeos quaisquer à mesma distância. Título igual não garante vídeo igual, então isto não mede a sorte pura. Medido em 2026-12-25.
+- **Em futebol, ver o vídeo inteiro acertou 12 de 16** (`1225-220724`, `claude-sonnet-5-6`, 6 de 8 pares; chutando, sairia assim em 14% das vezes).
 - **Estouro é raro.** Entre 7.489 Shorts conhecidos, fora os mais novos de cada canal, 12% passam de 5 vezes o normal do canal e 27% passam de 2. A
   amostra nasce de buscas, então deve ser otimista.
 - **Os comentários contam o que a capa esconde.** Em `youtube:EgIbnn1rwG8`, 2.146 vezes a mediana do canal, os mais votados falam da

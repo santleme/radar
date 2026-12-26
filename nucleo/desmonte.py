@@ -3,7 +3,7 @@ import importlib.util, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 
-from .base import RAIZ, REFS, gravar, hypit, travado
+from .base import RAIZ, REFS, fim_dos_quadros, gravar, hypit, travado
 from . import memoria
 from .coleta import YTDLP, detalhe
 
@@ -79,7 +79,7 @@ def desmontar(url, idioma):
     extra = ["--transcript", pasta / "transcript.json"] if partes else []
     (pasta / "video.jpg").unlink(missing_ok=True)
     with ThreadPoolExecutor(2) as ex:
-        grade = ex.submit(hypit, "media", "tile", mp4, "--start", 0, "--end", dur, "--every", max(1, round(dur / 16, 1)), "--columns", 6, *extra, "--to", pasta / "video.jpg")
+        grade = ex.submit(hypit, "media", "tile", mp4, "--start", 0, "--end", fim_dos_quadros(dur), "--every", max(1, round(dur / 16, 1)), "--columns", 6, *extra, "--to", pasta / "video.jpg")
         cortes = json.loads(hypit("media", "boundaries", mp4, "--json"))["candidates"]
         grade.result()
     ficha = {"url": v["url"], "autor": v["autor"], "titulo": v["titulo"], "duracao": dur, "views": v["views"], "mudancas_visuais": agrupar([c["at"] for c in cortes]),

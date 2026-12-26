@@ -34,6 +34,15 @@ Os caminhos partem da `raiz` que ela mostra.
   público faltarem e mudarem a resposta, pergunte à pessoa e registre lá. `memoria` mostra só o negrito que abre cada item:
   comece o item pela afirmação em negrito, e antes de se apoiar em uma leia os números e ressalvas no arquivo.
 
+## Um ciclo inteiro
+Quando pedirem um vídeo novo, e não só uma pesquisa, o trabalho vai até o fim. Encurte o que não mudar a resposta e diga o que pulou.
+1. `ver` os nossos clipes e `buscar` os temas que eles permitem.
+2. `folha` às cegas **antes** de listar vencedores no `sql`; depois de ver os números, o palpite não vale.
+3. `dissect` nas melhores aberturas recentes.
+4. `criar` versões que mudam uma coisa só, olhar os quadros com `ver`, corrigir e renderizar de novo.
+5. `provar` o que você acha que separa, e `apostar` no post. Opinião de outros agentes sobre o vídeo acha defeito, mas não prevê views.
+6. Entregue os arquivos e o que a pessoa precisa saber antes de postar. Depois do post: `postei` e `medir`.
+
 ## O que os dados não mostram
 - **YouTube:** a página do canal não dá data, só a ordem, do mais novo ao mais velho. `buscar <id>` traz data exata, duração,
   comentários e replay em uns 5 s, sem baixar o vídeo.

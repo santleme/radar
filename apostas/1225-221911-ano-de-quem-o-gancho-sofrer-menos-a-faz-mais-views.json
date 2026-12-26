@@ -1,0 +1,13 @@
+{
+  "afirma": "ano-de-quem: o gancho 'sofrer menos' (a) faz mais views que o 'E se' (b)",
+  "sql": "select (select v.views from posts p join videos v on v.id=p.video where p.producao='ano-de-quem' and p.versao='a') > (select v.views from posts p join videos v on v.id=p.video where p.producao='ano-de-quem' and p.versao='b')",
+  "chance": 0.55,
+  "feita": 1798247951.3316982,
+  "horas": 72.0,
+  "vence": null,
+  "reler": [
+    "ano-de-quem/a",
+    "ano-de-quem/b"
+  ],
+  "modelo": "claude-sonnet-5-6"
+}

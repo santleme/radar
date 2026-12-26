@@ -1,0 +1,12 @@
+{
+  "afirma": "ano-de-quem/a passa do normal da nossa conta em 72 h",
+  "sql": "select v.vezes>1 from posts p join videos v on v.id=p.video where p.producao='ano-de-quem' and p.versao='a'",
+  "chance": 0.4,
+  "feita": 1798247951.9216213,
+  "horas": 72.0,
+  "vence": null,
+  "reler": [
+    "ano-de-quem/a"
+  ],
+  "modelo": "claude-sonnet-5-6"
+}
